@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LumaForge — Professional Video Editor</title>
+<style>
+/* ============================================================
+   LUMAFORGE DESIGN SYSTEM
+   Design Tokens
+   ============================================================ */
+:root {
+  /* --- Brand & Accent --- */
+  --accent-50: #eef4ff;
+  --accent-100: #dbe7fe;
+  --accent-200: #bfd3fe;
+  --accent-300: #93b4fd;
+  --accent-400: #608dfa;
+  --accent-500: #3b82f6;
+  --accent-600: #2563eb;
+  --accent-700: #1d4ed8;
+  --accent-800: #1e40af;
+  --accent-900: #1e3a8a;
+
+  --primary: var(--accent-600);
+  --primary-hover: var(--accent-700);
+  --primary-active: var(--accent-800);
+  --primary-subtle: var(--accent-50);
+
+  /* --- Neutral Surfaces (Light-first) --- */
+  --bg-app: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f8f9fb;
+  --bg-surface-3: #eef0f3;
+  --bg-raised: #ffffff;
+  --bg-overlay: rgba(15, 23, 42, 0.45);
+
+  /* --- Dark media zones --- */
+  --bg-media: #0b0e14;
+  --bg-media-2: #11141c;
+  --bg-media-3: #181c26;
+  --bg-timeline: #0d1017;
+  --bg-timeline-ruler: #141823;
+
+  /* --- Text --- */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #94a3b8;
+  --text-inverse: #f8fafc;
+  --text-on-media: #e2e8f0;
+  --text-on-media-dim: #94a3b8;
+
+  /* --- Borders --- */
+  --border-subtle: #e2e8f0;
+  --border-default: #cbd5e1;
+  --border-strong: #94a3b8;
+  --border-on-media: #1e2534;
+  --border-on-media-strong: #2a3347;
+
+  /* --- Semantic --- */
+  --success: #16a34a;
+  --success-subtle: #dcfce7;
+  --warning: #d97706;
+  --warning-subtle: #fef3c7;
+  --error: #dc2626;
+  --error-subtle: #fee2e2;
+  --info: #0284c7;
+  --info-subtle: #e0f2fe;
+
+  /* --- Track colors --- */
+  --track-video: #3b82f6;
+  --track-audio: #8b5cf6;
+  --track-title: #f59e0b;
+  --track-overlay: #10b981;
+
+  /* --- Typography --- */
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  --text-display: 28px;
+  --text-h1: 22px;
+  --text-h2: 17px;
+  --text-h3: 14px;
+  --text-body: 13px;
+  --text-label: 12px;
+  --text-caption: 11px;
+  --text-micro: 10px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* --- Spacing scale (4px base) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* --- Radii --- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* --- Shadows --- */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --shadow-xl: 0 24px 64px rgba(15, 23, 42, 0.22);
+
+  /* --- Layout dimensions --- */
+  --header-h: 48px;
+  --toolrail-w: 56px;
+  --sidebar-w: 280px;
+  --inspector-w: 300px;
+  --statusbar-h: 26px;
+
+  /* --- Motion --- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+}
+
+/* ============================================================
+   Global Reset & Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+ul, ol { list-style: none; }
+a { color: var(--primary); text-decoration: none; }
+svg { display: block; flex-shrink: 0; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: var(--radius-full); border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); border: 2px solid transparent; background-clip: content-box; }
+
+/* Dark scrollbars for media zones */
+.dark-scroll::-webkit-scrollbar-thumb { background: var(--border-on-media-strong); border: 2px solid transparent; background-clip: content-box; }
+
+/* ============================================================
+   Typography helpers
+   ============================================================ */
+.t-display { font-size: var(--text-display); font-weight: var(--weight-bold); letter-spacing: -0.02em; }
+.t-h1 { font-size: var(--text-h1); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+.t-h2 { font-size: var(--text-h2); font-weight: var(--weight-semibold); }
+.t-h3 { font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+.t-body { font-size: var(--text-body); }
+.t-label { font-size: var(--text-label); font-weight: var(--weight-medium); }
+.t-caption { font-size: var(--text-caption); color: var(--text-tertiary); }
+.t-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   Reusable Components
+   ============================================================ */
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  border: 1px solid transparent;
+  transition: all var(--dur-fast) var(--ease-out);
+  white-space: nowrap;
+  user-select: none;
+}
+.btn:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-primary:active:not(:disabled) { background: var(--primary-active); }
+
+.btn-secondary { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-default); }
+.btn-secondary:hover:not(:disabled) { background: var(--bg-surface-2); border-color: var(--border-strong); }
+
+.btn-tertiary { background: transparent; color: var(--text-secondary); }
+.btn-tertiary:hover:not(:disabled) { background: var(--bg-surface-3); color: var(--text-primary); }
+
+.btn-danger { background: var(--error); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+.btn-sm { height: 26px; padding: 0 var(--space-2); font-size: var(--text-caption); }
+.btn-lg { height: 38px; padding: 0 var(--space-4); font-size: var(--text-body); }
+
+.btn-icon {
+  width: 32px; height: 32px; padding: 0;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+.btn-icon:hover { background: var(--bg-surface-3); color: var(--text-primary); }
+.btn-icon.btn-sm { width: 26px; height: 26px; }
+
+/* --- Icon button on dark --- */
+.btn-icon-dark { color: var(--text-on-media-dim); }
+.btn-icon-dark:hover { background: var(--bg-media-3); color: var(--text-on-media); }
+.btn-icon-dark.active { color: var(--accent-400); background: rgba(59,130,246,0.12); }
+
+/* --- Inputs --- */
+.input, .select {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+  color: var(--text-primary);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.input::placeholder { color: var(--text-tertiary); }
+.input:hover, .select:hover { border-color: var(--border-strong); }
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--accent-100);
+}
+.input.error { border-color: var(--error); }
+.input.error:focus { box-shadow: 0 0 0 3px var(--error-subtle); }
+
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-2) center;
+  padding-right: var(--space-6);
+  cursor: pointer;
+}
+
+/* --- Search box --- */
+.search-box { position: relative; }
+.search-box .input { padding-left: 32px; }
+.search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; }
+
+/* --- Field group --- */
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.field > label { font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--text-secondary); }
+
+/* --- Switch --- */
+.switch { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .track {
+  position: absolute; inset: 0;
+  background: var(--border-default);
+  border-radius: var(--radius-full);
+  transition: background var(--dur-fast);
+  cursor: pointer;
+}
+.switch .track::after {
+  content: ""; position: absolute;
+  width: 14px; height: 14px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.switch input:checked + .track { background: var(--primary); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent-400); outline-offset: 2px; }
+
+/* --- Checkbox --- */
+.checkbox { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; user-select: none; }
+.checkbox input { position: absolute; opacity: 0; }
+.checkbox .box {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all var(--dur-fast);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+.checkbox .box svg { opacity: 0; transform: scale(0.5); transition: all var(--dur-fast) var(--ease-out); color: #fff; }
+.checkbox input:checked + .box { background: var(--primary); border-color: var(--primary); }
+.checkbox input:checked + .box svg { opacity: 1; transform: scale(1); }
+.checkbox input:focus-visible + .box { outline: 2px solid var(--accent-400); outline-offset: 2px; }
+
+/* --- Slider --- */
+.slider { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: var(--radius-full); background: var(--border-subtle); outline: none; cursor: pointer; }
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast);
+}
+.slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--primary); border: 2px solid #fff; box-shadow: var(--shadow-sm); }
+.slider-dark { background: var(--border-on-media-strong); }
+
+/* --- Badge --- */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+.badge-neutral { background: var(--bg-surface-3); color: var(--text-secondary); }
+.badge-accent { background: var(--accent-100); color: var(--accent-700); }
+.badge-success { background: var(--success-subtle); color: var(--success); }
+.badge-warning { background: var(--warning-subtle); color: var(--warning); }
+.badge-error { background: var(--error-subtle); color: var(--error); }
+.badge-info { background: var(--info-subtle); color: var(--info); }
+
+/* --- Tabs --- */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-subtle); }
+.tab {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all var(--dur-fast);
+  cursor: pointer;
+}
+.tab:hover { color: var(--text-primary); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* --- Segmented control --- */
+.segmented {
+  display: inline-flex;
+  background: var(--bg-surface-3);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  gap: 2px;
+}
+.segmented button {
+  padding: 4px var(--space-3);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  transition: all var(--dur-fast);
+}
+.segmented button:hover { color: var(--text-primary); }
+.segmented button.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+
+/* --- Panel --- */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.panel-title { font-size: var(--text-label); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.panel-body { padding: var(--space-4); }
+
+/* --- Tooltip --- */
+[data-tooltip] { position: relative; }
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--text-primary);
+  color: var(--text-inverse);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all var(--dur-fast) var(--ease-out);
+  z-index: 1000;
+}
+[data-tooltip]:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* --- Modal --- */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg-overlay);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2000;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-med);
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  width: 440px;
+  max-width: calc(100vw - 48px);
+  transform: scale(0.96) translateY(8px);
+  transition: transform var(--dur-med) var(--ease-out);
+  overflow: hidden;
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-header { padding: var(--space-5) var(--space-5) 0; }
+.modal-title { font-size: var(--text-h2); font-weight: var(--weight-bold); }
+.modal-body { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.modal-footer { padding: var(--space-4) var(--space-5); border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: var(--space-2); background: var(--bg-surface-2); }
+
+/* --- Toast --- */
+.toast-container { position: fixed; bottom: var(--space-5); right: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); z-index: 3000; }
+.toast {
+  display: flex; align-items: center; gap: var(--space-3);
+  background: var(--text-primary);
+  color: var(--text-inverse);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-label);
+  min-width: 240px;
+  animation: toast-in var(--dur-med) var(--ease-out);
+}
+.toast.success svg { color: #4ade80; }
+.toast.error svg { color: #f87171; }
+.toast.info svg { color: #60a5fa; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+.toast.leaving { animation: toast-out var(--dur-med) forwards; }
+@keyframes toast-out { to { opacity: 0; transform: translateY(8px) scale(0.96); } }
+
+/* --- Progress bar --- */
+.progress { height: 6px; background: var(--bg-surface-3); border-radius: var(--radius-full); overflow: hidden; }
+.progress-fill { height: 100%; background: var(--primary); border-radius: var(--radius-full); transition: width var(--dur-med) linear; }
+.progress-fill.success { background: var(--success); }
+
+/* --- Empty state --- */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--space-12); gap: var(--space-3); color: var(--text-tertiary); }
+.empty-state svg { color: var(--border-strong); }
+.empty-state h3 { font-size: var(--text-h3); color: var(--text-secondary); }
+.empty-state p { font-size: var(--text-caption); max-width: 280px; line-height: 1.5; }
+
+/* --- Divider --- */
+.divider { height: 1px; background: var(--border-subtle); border: none; }
+.divider-vertical { width: 1px; align-self: stretch; background: var(--border-subtle); }
+
+/* ============================================================
+   Application Shell
+   ============================================================ */
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* --- Top header --- */
+.app-header {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  z-index: 100;
+}
+
+.brand { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-3); }
+.brand-mark {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--accent-500), var(--accent-700));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(59,130,246,0.35);
+}
+.brand-name { font-size: var(--text-h3); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+.brand-name span { color: var(--primary); }
+
+.header-project {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: 0 var(--space-3);
+  height: 28px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+  cursor: default;
+}
+.header-project:hover { background: var(--bg-surface-2); }
+.header-project .proj-name { font-weight: var(--weight-semibold); color: var(--text-primary); }
+
+.save-status { display: flex; align-items: center; gap: 6px; font-size: var(--text-caption); color: var(--text-tertiary); }
+.save-status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+.save-status.saving .dot { background: var(--warning); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }
+
+.header-spacer { flex: 1; }
+.header-actions { display: flex; align-items: center; gap: var(--space-1); }
+
+/* --- Main nav tabs --- */
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--space-3);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.nav-tab {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all var(--dur-fast);
+  cursor: pointer;
+}
+.nav-tab:hover { color: var(--text-primary); background: var(--bg-surface-2); }
+.nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* --- Screen container --- */
+.screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ============================================================
+   Dashboard Screen
+   ============================================================ */
+.dashboard { flex-direction: row; }
+
+.dash-sidebar {
+  width: 220px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+.dash-nav-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.dash-nav-item:hover { background: var(--bg-surface-2); color: var(--text-primary); }
+.dash-nav-item.active { background: var(--accent-50); color: var(--accent-700); }
+.dash-nav-item svg { width: 16px; height: 16px; }
+
+.dash-main { flex: 1; overflow-y: auto; padding: var(--space-6); }
+.dash-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: var(--space-6); }
+.dash-header h1 { font-size: var(--text-h1); font-weight: var(--weight-bold); }
+.dash-header p { font-size: var(--text-body); color: var(--text-secondary); margin-top: 2px; }
+.dash-actions { display: flex; gap: var(--space-2); }
+
+.dash-toolbar { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.dash-toolbar .search-box { flex: 1; max-width: 320px; }
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+.project-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all var(--dur-med) var(--ease-out);
+}
+.project-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.project-thumb {
+  aspect-ratio: 16/9;
+  background: var(--bg-media-2);
+  position: relative;
+  overflow: hidden;
+}
+.project-thumb svg { width: 100%; height: 100%; }
+.project-thumb .duration {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  font-size: var(--text-micro);
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+.project-info { padding: var(--space-3); }
+.project-name { font-size: var(--text-label); font-weight: var(--weight-semibold); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-meta { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-caption); color: var(--text-tertiary); flex-wrap: wrap; }
+.project-meta .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--border-strong); }
+
+/* ============================================================
+   Editor Screen
+   ============================================================ */
+.editor { flex-direction: row; }
+
+/* --- Tool rail --- */
+.tool-rail {
+  width: var(--toolrail-w);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) 0;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.tool-btn {
+  width: 40px; height: 40px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  border-radius: var(--radius-md);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+  position: relative;
+}
+.tool-btn svg { width: 18px; height: 18px; }
+.tool-btn .tool-label { font-size: 8px; font-weight: var(--weight-medium); letter-spacing: 0.02em; }
+.tool-btn:hover { background: var(--bg-surface-2); color: var(--text-secondary); }
+.tool-btn.active { background: var(--accent-50); color: var(--accent-600); }
+.tool-btn.active::before {
+  content: ""; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px; background: var(--primary); border-radius: 0 2px 2px 0;
+}
+
+/* --- Editor body --- */
+.editor-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* --- Workspace split --- */
+.workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  background: var(--bg-app);
+}
+
+/* --- Media library panel --- */
+.media-panel {
+  width: var(--sidebar-w);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.panel-toolbar {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.panel-toolbar .search-box { flex: 1; }
+.panel-toolbar .search-box .input { height: 28px; font-size: var(--text-caption); }
+
+.media-filters { display: flex; gap: 4px; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+.media-filter {
+  padding: 3px var(--space-2);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  color: var(--text-tertiary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.media-filter:hover { background: var(--bg-surface-2); color: var(--text-secondary); }
+.media-filter.active { background: var(--accent-50); color: var(--accent-700); }
+
+.media-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  align-content: start;
+}
+.media-item {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all var(--dur-fast);
+  background: var(--bg-surface-2);
+}
+.media-item:hover { border-color: var(--border-default); }
+.media-item.selected { border-color: var(--primary); }
+.media-thumb {
+  aspect-ratio: 16/9;
+  background: var(--bg-media-2);
+  position: relative;
+  overflow: hidden;
+}
+.media-thumb svg { width: 100%; height: 100%; }
+.media-thumb .dur {
+  position: absolute; bottom: 4px; right: 4px;
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.media-thumb .type-badge {
+  position: absolute; top: 4px; left: 4px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 8px;
+  font-weight: var(--weight-bold);
+  padding: 1px 4px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.media-info { padding: 4px 6px; }
+.media-name { font-size: 10px; font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary); }
+.media-meta { font-size: 9px; color: var(--text-tertiary); margin-top: 1px; }
+
+/* --- Center column: preview + timeline --- */
+.center-column { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* --- Preview monitor --- */
+.preview-area {
+  background: var(--bg-media);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.preview-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-3);
+  height: 36px;
+  border-bottom: 1px solid var(--border-on-media);
+  flex-shrink: 0;
+}
+.preview-toolbar .left, .preview-toolbar .right { display: flex; align-items: center; gap: var(--space-1); }
+.preview-toolbar .select-dark {
+  background: var(--bg-media-2);
+  border: 1px solid var(--border-on-media-strong);
+  color: var(--text-on-media-dim);
+  height: 24px;
+  font-size: var(--text-caption);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  padding-right: 20px;
+}
+.preview-toolbar .select-dark:hover { border-color: var(--border-on-media-strong); color: var(--text-on-media); }
+
+.preview-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  min-height: 240px;
+  position: relative;
+}
+.preview-frame {
+  position: relative;
+  background: #000;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  max-width: 100%;
+  max-height: 100%;
+}
+.preview-frame svg { display: block; width: 100%; height: 100%; }
+.preview-frame .safe-area {
+  position: absolute; inset: 0;
+  border: 1px dashed rgba(255,255,255,0.15);
+  pointer-events: none;
+}
+
+/* --- Playback bar --- */
+.playback-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border-on-media);
+  flex-shrink: 0;
+}
+.playback-controls { display: flex; align-items: center; gap: 2px; }
+.play-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--accent-500);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--dur-fast);
+}
+.play-btn:hover { background: var(--accent-400); transform: scale(1.05); }
+.play-btn:active { transform: scale(0.98); }
+
+.timecode {
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  color: var(--text-on-media);
+  font-variant-numeric: tabular-nums;
+  padding: 0 var(--space-2);
+}
+.timecode .total { color: var(--text-on-media-dim); }
+
+.scrubber { flex: 1; position: relative; height: 20px; display: flex; align-items: center; cursor: pointer; }
+.scrubber-track { position: absolute; left: 0; right: 0; height: 4px; background: var(--border-on-media-strong); border-radius: 2px; }
+.scrubber-fill { position: absolute; left: 0; height: 4px; background: var(--accent-500); border-radius: 2px; width: 0%; }
+.scrubber-head {
+  position: absolute;
+  width: 12px; height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transform: translateX(-50%);
+  left: 0%;
+  transition: transform var(--dur-fast);
+}
+.scrubber:hover .scrubber-head { transform: translateX(-50%) scale(1.2); }
+
+.volume-control { display: flex; align-items: center; gap: var(--space-2); width: 100px; }
+.volume-control .slider { height: 3px; }
+
+/* --- Timeline --- */
+.timeline-area {
+  background: var(--bg-timeline);
+  border-top: 1px solid var(--border-on-media);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 180px;
+}
+.timeline-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-3);
+  height: 32px;
+  border-bottom: 1px solid var(--border-on-media);
+  flex-shrink: 0;
+}
+.timeline-toolbar .left, .timeline-toolbar .right { display: flex; align-items: center; gap: var(--space-1); }
+.timeline-toolbar .label { font-size: var(--text-caption); color: var(--text-on-media-dim); font-weight: var(--weight-medium); }
+
+.timeline-scroll { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+/* Track headers */
+.track-headers {
+  width: 140px;
+  background: var(--bg-media-2);
+  border-right: 1px solid var(--border-on-media);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+.track-header-spacer { height: 24px; border-bottom: 1px solid var(--border-on-media); flex-shrink: 0; }
+.track-header {
+  height: 32px;
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border-on-media);
+  flex-shrink: 0;
+}
+.track-header .track-name { font-size: var(--text-micro); font-weight: var(--weight-semibold); color: var(--text-on-media-dim); flex: 1; white-space: nowrap; overflow: hidden; }
+.track-header .track-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.track-header .track-btn {
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 3px;
+  color: var(--text-on-media-dim);
+  font-size: 9px;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.track-header .track-btn:hover { background: var(--bg-media-3); color: var(--text-on-media); }
+.track-header .track-btn.active { color: var(--accent-400); }
+.track-header .track-btn.muted { color: var(--error); }
+
+/* Timeline lanes */
+.timeline-lanes { flex: 1; overflow-x: auto; overflow-y: hidden; position: relative; }
+.timeline-content { min-width: 200%; position: relative; }
+
+.timeline-ruler {
+  height: 24px;
+  background: var(--bg-timeline-ruler);
+  border-bottom: 1px solid var(--border-on-media);
+  position: relative;
+  cursor: pointer;
+}
+.ruler-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-on-media-strong); }
+.ruler-tick.major { background: var(--border-on-media-strong); }
+.ruler-label {
+  position: absolute; top: 4px;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--text-on-media-dim);
+  transform: translateX(4px);
+  pointer-events: none;
+}
+
+.timeline-lane {
+  height: 32px;
+  border-bottom: 1px solid var(--border-on-media);
+  position: relative;
+}
+.timeline-lane::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(90deg, var(--border-on-media) 1px, transparent 1px);
+  background-size: var(--beat, 60px) 100%;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* Clips */
+.clip {
+  position: absolute;
+  top: 2px; bottom: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.clip:hover { border-color: rgba(255,255,255,0.3); }
+.clip.selected { border-color: #fff; box-shadow: 0 0 0 1px var(--accent-500), 0 4px 12px rgba(0,0,0,0.4); z-index: 10; }
+.clip-video { background: linear-gradient(135deg, #1e3a5f, #2563eb); }
+.clip-video.alt { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+.clip-audio { background: linear-gradient(135deg, #4c1d95, #7c3aed); }
+.clip-title { background: linear-gradient(135deg, #78350f, #d97706); }
+.clip-overlay { background: linear-gradient(135deg, #064e3b, #059669); }
+
+.clip-thumbnails { display: flex; height: 100%; }
+.clip-thumbnails .thumb {
+  flex-shrink: 0;
+  height: 100%;
+  border-right: 1px solid rgba(0,0,0,0.3);
+  background-size: cover;
+  background-position: center;
+}
+.clip-label {
+  position: absolute; bottom: 2px; left: 4px;
+  font-size: 9px;
+  font-weight: var(--weight-medium);
+  color: rgba(255,255,255,0.9);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.clip-audio .waveform {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; gap: 1px;
+  padding: 0 4px;
+  opacity: 0.6;
+}
+.clip-audio .waveform .bar { flex: 1; background: rgba(255,255,255,0.5); border-radius: 1px; min-width: 1px; }
+
+/* Playhead */
+.playhead {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: var(--accent-400);
+  z-index: 20;
+  pointer-events: none;
+  left: 0;
+}
+.playhead::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--accent-400);
+}
+
+/* --- Inspector panel --- */
+.inspector-panel {
+  width: var(--inspector-w);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.inspector-header {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.inspector-header .clip-id { font-size: var(--text-caption); color: var(--text-tertiary); margin-bottom: 2px; }
+.inspector-header .clip-name { font-size: var(--text-label); font-weight: var(--weight-semibold); }
+
+.inspector-body { flex: 1; overflow-y: auto; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-4); }
+
+.insp-section { display: flex; flex-direction: column; gap: var(--space-2); }
+.insp-section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.insp-section-title { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.insp-section-header svg { color: var(--text-tertiary); transition: transform var(--dur-fast); }
+.insp-section.collapsed .insp-section-header svg { transform: rotate(-90deg); }
+.insp-section.collapsed .insp-section-content { display: none; }
+.insp-section-content { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.insp-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.insp-row > label { font-size: var(--text-caption); color: var(--text-secondary); min-width: 60px; }
+.insp-row .input, .insp-row .select { height: 26px; font-size: var(--text-caption); width: 80px; text-align: right; }
+.insp-row .slider { flex: 1; }
+.insp-row .val { font-size: var(--text-caption); font-family: var(--font-mono); color: var(--text-tertiary); min-width: 36px; text-align: right; }
+
+/* --- Status bar --- */
+.status-bar {
+  height: var(--statusbar-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-3);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+.status-bar .left, .status-bar .right { display: flex; align-items: center; gap: var(--space-4); }
+.status-item { display: flex; align-items: center; gap: 4px; }
+
+/* ============================================================
+   Effects Screen
+   ============================================================ */
+.effects-layout { flex-direction: row; }
+.effects-sidebar {
+  width: 200px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-3);
+  display: flex; flex-direction: column; gap: var(--space-1);
+  flex-shrink: 0;
+}
+.effect-category {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.effect-category:hover { background: var(--bg-surface-2); }
+.effect-category.active { background: var(--accent-50); color: var(--accent-700); font-weight: var(--weight-semibold); }
+
+.effects-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.effects-toolbar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+.effects-toolbar .search-box { flex: 1; max-width: 280px; }
+
+.effects-grid { flex: 1; overflow-y: auto; padding: var(--space-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); align-content: start; }
+.effect-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.effect-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+.effect-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--accent-100); }
+.effect-thumb { aspect-ratio: 16/10; background: var(--bg-media-2); position: relative; overflow: hidden; }
+.effect-thumb svg { width: 100%; height: 100%; }
+.effect-thumb .fav {
+  position: absolute; top: 6px; right: 6px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  cursor: pointer;
+}
+.effect-thumb .fav.active { color: #fbbf24; }
+.effect-info { padding: var(--space-2) var(--space-3); }
+.effect-name { font-size: var(--text-label); font-weight: var(--weight-semibold); }
+.effect-desc { font-size: var(--text-caption); color: var(--text-tertiary); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* --- Effects detail side panel --- */
+.effect-detail {
+  width: 280px;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Export Screen
+   ============================================================ */
+.export-layout { flex-direction: row; }
+.export-main { flex: 1; overflow-y: auto; padding: var(--space-6); }
+.export-sidebar { width: 320px; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; flex-shrink: 0; }
+
+.export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); max-width: 900px; }
+.export-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.export-section h3 { font-size: var(--text-h3); font-weight: var(--weight-semibold); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-subtle); }
+
+.format-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.format-option {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+  padding: var(--space-3);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+  text-align: center;
+}
+.format-option:hover { border-color: var(--border-default); }
+.format-option.selected { border-color: var(--primary); background: var(--accent-50); }
+.format-option .fmt-name { font-size: var(--text-label); font-weight: var(--weight-bold); }
+.format-option .fmt-desc { font-size: var(--text-micro); color: var(--text-tertiary); }
+
+.export-summary { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.summary-row { display: flex; justify-content: space-between; font-size: var(--text-label); }
+.summary-row .k { color: var(--text-secondary); }
+.summary-row .v { font-weight: var(--weight-semibold); font-family: var(--font-mono); }
+.summary-row.total { padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); font-size: var(--text-body); }
+
+/* Export progress overlay */
+.export-progress-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg-overlay);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2500;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-med);
+  backdrop-filter: blur(4px);
+}
+.export-progress-overlay.open { opacity: 1; pointer-events: auto; }
+.export-progress-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  width: 420px;
+  padding: var(--space-6);
+  transform: scale(0.96);
+  transition: transform var(--dur-med) var(--ease-out);
+}
+.export-progress-overlay.open .export-progress-card { transform: scale(1); }
+
+/* ============================================================
+   Settings Screen
+   ============================================================ */
+.settings-layout { flex-direction: row; }
+.settings-sidebar {
+  width: 200px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-3);
+  display: flex; flex-direction: column; gap: 2px;
+  flex-shrink: 0;
+}
+.settings-nav-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.settings-nav-item:hover { background: var(--bg-surface-2); }
+.settings-nav-item.active { background: var(--accent-50); color: var(--accent-700); font-weight: var(--weight-semibold); }
+
+.settings-main { flex: 1; overflow-y: auto; padding: var(--space-6); }
+.settings-content { max-width: 680px; display: flex; flex-direction: column; gap: var(--space-6); }
+.settings-group { display: flex; flex-direction: column; gap: var(--space-1); }
+.settings-group-title { font-size: var(--text-h3); font-weight: var(--weight-semibold); margin-bottom: var(--space-2); }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--space-4);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row .info { flex: 1; }
+.settings-row .info .name { font-size: var(--text-body); font-weight: var(--weight-medium); }
+.settings-row .info .desc { font-size: var(--text-caption); color: var(--text-tertiary); margin-top: 2px; }
+.settings-row .control { flex-shrink: 0; }
+
+/* ============================================================
+   Design System Screen
+   ============================================================ */
+.ds-layout { flex-direction: row; }
+.ds-sidebar {
+  width: 180px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-3);
+  display: flex; flex-direction: column; gap: 2px;
+  flex-shrink: 0;
+}
+.ds-nav-item {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+.ds-nav-item:hover { background: var(--bg-surface-2); }
+.ds-nav-item.active { background: var(--accent-50); color: var(--accent-700); font-weight: var(--weight-semibold); }
+
+.ds-main { flex: 1; overflow-y: auto; padding: var(--space-6); }
+.ds-section { margin-bottom: var(--space-10); scroll-margin-top: var(--space-4); }
+.ds-section h2 { font-size: var(--text-h2); font-weight: var(--weight-bold); margin-bottom: var(--space-1); }
+.ds-section > p { font-size: var(--text-body); color: var(--text-secondary); margin-bottom: var(--space-4); }
+
+.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); }
+.color-swatch { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-subtle); }
+.color-swatch .chip { height: 56px; }
+.color-swatch .meta { padding: var(--space-2) var(--space-3); background: var(--bg-surface); }
+.color-swatch .name { font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+.color-swatch .hex { font-size: var(--text-micro); font-family: var(--font-mono); color: var(--text-tertiary); }
+
+.type-specimen { display: flex; flex-direction: column; gap: var(--space-3); }
+.type-row { display: flex; align-items: baseline; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
+.type-row .spec { flex: 1; }
+.type-row .meta { font-size: var(--text-caption); color: var(--text-tertiary); font-family: var(--font-mono); min-width: 120px; text-align: right; }
+
+.spacing-demo { display: flex; flex-direction: column; gap: var(--space-2); }
+.spacing-row { display: flex; align-items: center; gap: var(--space-3); }
+.spacing-row .label { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--text-tertiary); width: 60px; }
+.spacing-row .bar { background: var(--accent-200); border-radius: 2px; height: 20px; }
+
+.component-showcase { display: flex; flex-direction: column; gap: var(--space-6); }
+.showcase-group h4 { font-size: var(--text-label); font-weight: var(--weight-semibold); color: var(--text-secondary); margin-bottom: var(--space-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.showcase-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3); background: var(--bg-surface-2); border-radius: var(--radius-lg); }
+
+/* ============================================================
+   Utility
+   ============================================================ */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.text-tertiary { color: var(--text-tertiary); }
+.flex-1 { flex: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================================================
+       APP HEADER
+       ============================================================ -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <span class="brand-name">Luma<span>Forge</span></span>
+    </div>
+
+    <div class="header-project" id="headerProject">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="proj-name" id="headerProjectName">No Project</span>
+    </div>
+
+    <div class="save-status" id="saveStatus">
+      <span class="dot"></span>
+      <span id="saveStatusText">Saved</span>
+    </div>
+
+    <div class="header-spacer"></div>
+
+    <div class="header-actions">
+      <button class="btn-icon" data-tooltip="Undo" id="btnUndo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button class="btn-icon" data-tooltip="Redo" id="btnRedo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+      </button>
+      <div class="divider-vertical" style="height:20px; margin: 0 4px;"></div>
+      <button class="btn-icon" data-tooltip="Settings" id="btnHeaderSettings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="btn btn-primary btn-sm" id="btnHeaderExport" style="margin-left:4px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN NAVIGATION
+       ============================================================ -->
+  <nav class="main-nav">
+    <button class="nav-tab active" data-screen="dashboard">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="nav-tab" data-screen="editor">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Editor
+    </button>
+    <button class="nav-tab" data-screen="effects">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      Effects
+    </button>
+    <button class="nav-tab" data-screen="export">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export
+    </button>
+    <button class="nav-tab" data-screen="settings">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      Settings
+    </button>
+    <div class="header-spacer"></div>
+    <button class="nav-tab" data-screen="designsystem" style="color: var(--text-tertiary);">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.653-.746 1.653-1.653 0-.439-.18-.819-.437-1.125-.29-.349-.44-.77-.44-1.222 0-.906.734-1.653 1.653-1.653h1.746c2.089 0 3.792-1.703 3.792-3.792C22 6.816 17.5 2 12 2z"/></svg>
+      Design System
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       SCREEN: DASHBOARD
+       ============================================================ -->
+  <section class="screen active dashboard" id="screen-dashboard">
+    <aside class="dash-sidebar">
+      <button class="dash-nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        All Projects
+      </button>
+      <button class="dash-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Recent
+      </button>
+      <button class="dash-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Starred
+      </button>
+      <button class="dash-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"/></svg>
+        Templates
+      </button>
+      <div style="flex:1"></div>
+      <div class="panel" style="padding: var(--space-3);">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-600)" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          <span class="t-label" style="font-weight:600;">Getting Started</span>
+        </div>
+        <p class="t-caption" style="line-height:1.5; margin-bottom:8px;">New to LumaForge? Check out our quick-start guide.</p>
+        <button class="btn btn-tertiary btn-sm" style="padding:0; height:auto; color:var(--primary);">View Tutorial →</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-header">
+        <div>
+          <h1>Welcome back</h1>
+          <p>Pick up where you left off or start something new.</p>
+        </div>
+        <div class="dash-actions">
+          <button class="btn btn-secondary" id="btnOpenProject">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Open Project
+          </button>
+          <button class="btn btn-primary" id="btnNewProject">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Project
+          </button>
+        </div>
+      </div>
+
+      <div class="dash-toolbar">
+        <div class="search-box" style="flex:1; max-width:320px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="input" placeholder="Search projects..." id="projectSearch">
+        </div>
+        <select class="select" id="projectSort" style="width:auto;">
+          <option value="modified">Last modified</option>
+          <option value="name">Name</option>
+          <option value="created">Date created</option>
+        </select>
+        <div class="segmented" id="viewToggle">
+          <button class="active" data-view="grid">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </button>
+          <button data-view="list">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="project-grid" id="projectGrid">
+        <!-- Project cards injected by JS -->
+      </div>
+
+      <div class="empty-state hidden" id="projectEmpty">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <h3>No projects found</h3>
+        <p>Try a different search term or create a new project to get started.</p>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('btnNewProject').click()">Create Project</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ============================================================
+       SCREEN: EDITOR
+       ============================================================ -->
+  <section class="screen editor" id="screen-editor">
+    <!-- Tool rail -->
+    <aside class="tool-rail">
+      <button class="tool-btn active" data-tool="media" data-tooltip="Media">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        <span class="tool-label">Media</span>
+      </button>
+      <button class="tool-btn" data-tool="effects" data-tooltip="Effects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        <span class="tool-label">FX</span>
+      </button>
+      <button class="tool-btn" data-tool="transitions" data-tooltip="Transitions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="tool-label">Trans</span>
+      </button>
+      <button class="tool-btn" data-tool="titles" data-tooltip="Titles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        <span class="tool-label">Titles</span>
+      </button>
+      <button class="tool-btn" data-tool="audio" data-tooltip="Audio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span class="tool-label">Audio</span>
+      </button>
+      <button class="tool-btn" data-tool="color" data-tooltip="Color">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.653-.746 1.653-1.653 0-.439-.18-.819-.437-1.125-.29-.349-.44-.77-.44-1.222 0-.906.734-1.653 1.653-1.653h1.746c2.089 0 3.792-1.703 3.792-3.792C22 6.816 17.5 2 12 2z"/></svg>
+        <span class="tool-label">Color</span>
+      </button>
+      <div style="flex:1"></div>
+      <button class="tool-btn" data-tool="export" data-tooltip="Export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="tool-label">Export</span>
+      </button>
+    </aside>
+
+    <div class="editor-body">
+      <div class="workspace">
+        <!-- Media Library Panel -->
+        <aside class="media-panel" id="mediaPanel">
+          <div class="panel-toolbar">
+            <div class="search-box" style="flex:1;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" class="input" placeholder="Search media..." id="mediaSearch">
+            </div>
+            <button class="btn-icon btn-sm" data-tooltip="Import media" id="btnImportMedia">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </button>
+            <button class="btn-icon btn-sm" data-tooltip="Grid view">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+          </div>
+          <div class="media-filters" id="mediaFilters">
+            <span class="media-filter active" data-type="all">All</span>
+            <span class="media-filter" data-type="video">Video</span>
+            <span class="media-filter" data-type="audio">Audio</span>
+            <span class="media-filter" data-type="image">Image</span>
+          </div>
+          <div class="media-grid" id="mediaGrid">
+            <!-- Media items injected by JS -->
+          </div>
+        </aside>
+
+        <!-- Center column -->
+        <div class="center-column">
+          <!-- Preview Monitor -->
+          <div class="preview-area">
+            <div class="preview-toolbar">
+              <div class="left">
+                <span class="label" style="font-size:11px; color:var(--text-on-media-dim); font-weight:600;">PREVIEW</span>
+              </div>
+              <div class="right">
+                <select class="select-dark">
+                  <option>Fit</option>
+                  <option>50%</option>
+                  <option>100%</option>
+                </select>
+                <select class="select-dark">
+                  <option>Full</option>
+                  <option>Half</option>
+                  <option>Quarter</option>
+                </select>
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Full screen">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="preview-stage">
+              <div class="preview-frame" id="previewFrame" style="width: 640px; aspect-ratio: 16/9;">
+                <!-- Cinematic scene SVG injected by JS -->
+                <div class="safe-area"></div>
+              </div>
+            </div>
+
+            <div class="playback-bar">
+              <div class="playback-controls">
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Go to start">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg>
+                </button>
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Previous frame">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><polygon points="5 20 5 4 15 12 5 20"/></svg>
+                </button>
+                <button class="play-btn" id="btnPlay">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="playIcon"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                </button>
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Next frame">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><polygon points="19 4 19 20 9 12 19 4"/></svg>
+                </button>
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Go to end">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg>
+                </button>
+              </div>
+              <div class="timecode">
+                <span id="tcCurrent">00:00:00:00</span>
+                <span class="total"> / <span id="tcTotal">00:00:30:00</span></span>
+              </div>
+              <div class="scrubber" id="scrubber">
+                <div class="scrubber-track"></div>
+                <div class="scrubber-fill" id="scrubberFill"></div>
+                <div class="scrubber-head" id="scrubberHead"></div>
+              </div>
+              <div class="volume-control">
+                <button class="btn-icon btn-sm btn-icon-dark" id="btnMute" data-tooltip="Mute">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                </button>
+                <input type="range" class="slider slider-dark" min="0" max="100" value="80" id="volumeSlider">
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="timeline-area">
+            <div class="timeline-toolbar">
+              <div class="left">
+                <span class="label">TIMELINE</span>
+                <div class="segmented" style="background:var(--bg-media-2); margin-left:8px;">
+                  <button class="active" style="color:var(--text-on-media-dim);">Ripple</button>
+                  <button style="color:var(--text-on-media-dim);">Slip</button>
+                  <button style="color:var(--text-on-media-dim);">Slide</button>
+                </div>
+              </div>
+              <div class="right">
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Zoom out" id="btnZoomOut">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+                <input type="range" class="slider slider-dark" min="50" max="200" value="100" id="zoomSlider" style="width:80px;">
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Zoom in" id="btnZoomIn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+                <div class="divider-vertical" style="height:16px; background:var(--border-on-media-strong); margin:0 4px;"></div>
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Add track">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button class="btn-icon btn-sm btn-icon-dark" data-tooltip="Snap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="timeline-scroll">
+              <div class="track-headers" id="trackHeaders">
+                <div class="track-header-spacer"></div>
+                <!-- Track headers injected by JS -->
+              </div>
+              <div class="timeline-lanes dark-scroll" id="timelineLanes">
+                <div class="timeline-content" id="timelineContent">
+                  <div class="timeline-ruler" id="timelineRuler">
+                    <!-- Ruler ticks injected by JS -->
+                  </div>
+                  <!-- Lanes injected by JS -->
+                </div>
+                <div class="playhead" id="playhead"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Panel -->
+        <aside class="inspector-panel" id="inspectorPanel">
+          <div class="inspector-header">
+            <div class="clip-id" id="inspClipId">No clip selected</div>
+            <div class="clip-name" id="inspClipName">Select a clip to edit</div>
+          </div>
+          <div class="inspector-body" id="inspectorBody">
+            <div class="empty-state" style="padding: var(--space-8);">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <p style="font-size:11px;">Click a clip in the timeline to inspect and adjust its properties.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Status bar -->
+      <div class="status-bar">
+        <div class="left">
+          <span class="status-item">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            3840 × 2160 · 23.976 fps
+          </span>
+          <span class="status-item">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            GPU: Apple M2 Pro
+          </span>
+        </div>
+        <div class="right">
+          <span class="status-item" id="statusSelection">No selection</span>
+          <span class="status-item">Project: <strong style="color:var(--text-secondary);">Untitled</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN: EFFECTS
+       ============================================================ -->
+  <section class="screen effects-layout" id="screen-effects">
+    <aside class="effects-sidebar">
+      <div class="t-label" style="font-weight:600; color:var(--text-tertiary); text-transform:uppercase; font-size:10px; letter-spacing:0.06em; padding: 0 var(--space-3) var(--space-2);">Categories</div>
+      <div class="effect-category active" data-category="all">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        All Effects
+      </div>
+      <div class="effect-category" data-category="color">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.653-.746 1.653-1.653 0-.439-.18-.819-.437-1.125-.29-.349-.44-.77-.44-1.222 0-.906.734-1.653 1.653-1.653h1.746c2.089 0 3.792-1.703 3.792-3.792C22 6.816 17.5 2 12 2z"/></svg>
+        Color
+      </div>
+      <div class="effect-category" data-category="stylize">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        Stylize
+      </div>
+      <div class="effect-category" data-category="distort">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Distort
+      </div>
+      <div class="effect-category" data-category="keying">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/><path d="M12 7v5l3 3"/></svg>
+        Keying
+      </div>
+      <div class="effect-category" data-category="transition">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        Transitions
+      </div>
+      <div class="effect-category" data-category="audio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        Audio
+      </div>
+    </aside>
+
+    <div class="effects-main">
+      <div class="effects-toolbar">
+        <div class="search-box" style="flex:1; max-width:280px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="input" placeholder="Search effects..." id="effectSearch">
+        </div>
+        <select class="select" style="width:auto;">
+          <option>Sort by name</option>
+          <option>Most popular</option>
+          <option>Recently added</option>
+        </select>
+      </div>
+      <div class="effects-grid" id="effectsGrid">
+        <!-- Effect cards injected by JS -->
+      </div>
+    </div>
+
+    <aside class="effect-detail" id="effectDetail">
+      <div class="panel-header">
+        <span class="panel-title">Effect Settings</span>
+      </div>
+      <div class="panel-body" style="flex:1; overflow-y:auto;">
+        <div class="empty-state" style="padding: var(--space-8);">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <p style="font-size:11px;">Select an effect to view and adjust its settings.</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ============================================================
+       SCREEN: EXPORT
+       ============================================================ -->
+  <section class="screen export-layout" id="screen-export">
+    <main class="export-main">
+      <div style="margin-bottom: var(--space-6);">
+        <h1 class="t-h1">Export Project</h1>
+        <p class="t-body" style="color:var(--text-secondary); margin-top:2px;">Configure your output settings and render the final video.</p>
+      </div>
+
+      <div class="export-grid">
+        <div class="export-section">
+          <h3>Output Format</h3>
+          <div class="format-grid" id="formatGrid">
+            <div class="format-option selected" data-format="MP4">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>
+              <span class="fmt-name">MP4</span>
+              <span class="fmt-desc">H.264 · Universal</span>
+            </div>
+            <div class="format-option" data-format="MOV">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>
+              <span class="fmt-name">MOV</span>
+              <span class="fmt-desc">ProRes · Apple</span>
+            </div>
+            <div class="format-option" data-format="WebM">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>
+              <span class="fmt-name">WebM</span>
+              <span class="fmt-desc">VP9 · Web</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="export-section">
+          <h3>Video Settings</h3>
+          <div class="field">
+            <label>Resolution</label>
+            <select class="select" id="exportResolution">
+              <option value="3840x2160">4K UHD (3840 × 2160)</option>
+              <option value="1920x1080" selected>1080p Full HD (1920 × 1080)</option>
+              <option value="1280x720">720p HD (1280 × 720)</option>
+              <option value="2560x1440">1440p QHD (2560 × 1440)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Frame Rate</label>
+            <select class="select" id="exportFps">
+              <option value="23.976">23.976 fps (Cinema)</option>
+              <option value="24">24 fps</option>
+              <option value="25">25 fps (PAL)</option>
+              <option value="29.97" selected>29.97 fps (NTSC)</option>
+              <option value="30">30 fps</option>
+              <option value="50">50 fps</option>
+              <option value="59.94">59.94 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Video Codec</label>
+            <select class="select" id="exportCodec">
+              <option value="h264" selected>H.264 / AVC</option>
+              <option value="h265">H.265 / HEVC</option>
+              <option value="vp9">VP9</option>
+              <option value="prores">Apple ProRes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="export-section">
+          <h3>Quality & Bitrate</h3>
+          <div class="field">
+            <label>Quality Preset</label>
+            <select class="select" id="exportQuality">
+              <option value="high">High Quality</option>
+              <option value="medium" selected>Medium Quality</option>
+              <option value="low">Low Quality / Small File</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target Bitrate: <span class="t-mono" id="bitrateVal">12 Mbps</span></label>
+            <input type="range" class="slider" min="1" max="50" value="12" id="bitrateSlider">
+          </div>
+        </div>
+
+        <div class="export-section">
+          <h3>Audio Settings</h3>
+          <div class="field">
+            <label>Audio Codec</label>
+            <select class="select" id="exportAudioCodec">
+              <option value="aac" selected>AAC (Stereo)</option>
+              <option value="pcm">PCM (Uncompressed)</option>
+              <option value="mp3">MP3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sample Rate</label>
+            <select class="select" id="exportSampleRate">
+              <option value="48000" selected>48 kHz</option>
+              <option value="44100">44.1 kHz</option>
+              <option value="96000">96 kHz</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Channels</label>
+            <select class="select" id="exportChannels">
+              <option value="2" selected>Stereo</option>
+              <option value="1">Mono</option>
+              <option value="6">5.1 Surround</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="export-section" style="grid-column: 1 / -1;">
+          <h3>Output File</h3>
+          <div class="field">
+            <label>File Name</label>
+            <input type="text" class="input" value="LumaForge_Project_Export" id="exportFileName">
+          </div>
+          <div class="field">
+            <label>Save Location</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" class="input" value="/Users/creator/Videos/Exports" readonly style="flex:1; background:var(--bg-surface-2);">
+              <button class="btn btn-secondary">Browse</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="export-sidebar">
+      <div class="panel-header">
+        <span class="panel-title">Export Summary</span>
+      </div>
+      <div class="export-summary">
+        <div class="project-thumb" style="border-radius: var(--radius-md); overflow:hidden; aspect-ratio:16/9;">
+          <!-- Preview thumbnail injected by JS -->
+        </div>
+        <div class="summary-row"><span class="k">Format</span><span class="v" id="sumFormat">MP4</span></div>
+        <div class="summary-row"><span class="k">Resolution</span><span class="v" id="sumResolution">1920 × 1080</span></div>
+        <div class="summary-row"><span class="k">Frame Rate</span><span class="v" id="sumFps">29.97 fps</span></div>
+        <div class="summary-row"><span class="k">Codec</span><span class="v" id="sumCodec">H.264</span></div>
+        <div class="summary-row"><span class="k">Duration</span><span class="v">00:00:30:00</span></div>
+        <div class="summary-row"><span class="k">Est. File Size</span><span class="v" id="sumSize">~45 MB</span></div>
+        <div class="summary-row total"><span class="k">Total</span><span class="v" id="sumTotal">~45 MB</span></div>
+        <button class="btn btn-primary btn-lg" id="btnStartExport" style="width:100%; margin-top: var(--space-2);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Start Export
+        </button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ============================================================
+       SCREEN: SETTINGS
+       ============================================================ -->
+  <section class="screen settings-layout" id="screen-settings">
+    <aside class="settings-sidebar">
+      <div class="settings-nav-item active" data-section="general">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        General
+      </div>
+      <div class="settings-nav-item" data-section="appearance">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.653-.746 1.653-1.653 0-.439-.18-.819-.437-1.125-.29-.349-.44-.77-.44-1.222 0-.906.734-1.653 1.653-1.653h1.746c2.089 0 3.792-1.703 3.792-3.792C22 6.816 17.5 2 12 2z"/></svg>
+        Appearance
+      </div>
+      <div class="settings-nav-item" data-section="performance">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Performance
+      </div>
+      <div class="settings-nav-item" data-section="media">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Media
+      </div>
+      <div class="settings-nav-item" data-section="audio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        Audio
+      </div>
+      <div class="settings-nav-item" data-section="shortcuts">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="6" y1="14" x2="18" y2="14"/></svg>
+        Shortcuts
+      </div>
+      <div class="settings-nav-item" data-section="storage">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Storage
+      </div>
+    </aside>
+
+    <main class="settings-main">
+      <div class="settings-content" id="settingsContent">
+        <!-- Settings sections injected by JS -->
+      </div>
+    </main>
+  </section>
+
+  <!-- ============================================================
+       SCREEN: DESIGN SYSTEM
+       ============================================================ -->
+  <section class="screen ds-layout" id="screen-designsystem">
+    <aside class="ds-sidebar">
+      <div class="t-label" style="font-weight:600; color:var(--text-tertiary); text-transform:uppercase; font-size:10px; letter-spacing:0.06em; padding: 0 var(--space-3) var(--space-2);">Foundations</div>
+      <div class="ds-nav-item active" data-ds="colors">Colors</div>
+      <div class="ds-nav-item" data-ds="typography">Typography</div>
+      <div class="ds-nav-item" data-ds="spacing">Spacing</div>
+      <div class="t-label" style="font-weight:600; color:var(--text-tertiary); text-transform:uppercase; font-size:10px; letter-spacing:0.06em; padding: var(--space-4) var(--space-3) var(--space-2);">Components</div>
+      <div class="ds-nav-item" data-ds="buttons">Buttons</div>
+      <div class="ds-nav-item" data-ds="inputs">Inputs</div>
+      <div class="ds-nav-item" data-ds="selectors">Selectors</div>
+      <div class="ds-nav-item" data-ds="badges">Badges</div>
+      <div class="ds-nav-item" data-ds="overlays">Overlays</div>
+      <div class="ds-nav-item" data-ds="feedback">Feedback</div>
+      <div class="t-label" style="font-weight:600; color:var(--text-tertiary); text-transform:uppercase; font-size:10px; letter-spacing:0.06em; padding: var(--space-4) var(--space-3) var(--space-2);">Application</div>
+      <div class="ds-nav-item" data-ds="media">Media Assets</div>
+      <div class="ds-nav-item" data-ds="timeline">Timeline</div>
+      <div class="ds-nav-item" data-ds="player">Playback</div>
+    </aside>
+
+    <main class="ds-main">
+      <!-- Colors -->
+      <div class="ds-section" id="ds-colors">
+        <h2>Colors</h2>
+        <p>The LumaForge color palette. Accent blue drives primary actions; neutral surfaces keep focus on media.</p>
+        <div class="color-grid" id="dsColorGrid"></div>
+      </div>
+
+      <!-- Typography -->
+      <div class="ds-section" id="ds-typography">
+        <h2>Typography</h2>
+        <p>Inter for UI, JetBrains Mono for timecodes and numeric data.</p>
+        <div class="type-specimen">
+          <div class="type-row"><span class="spec t-display">Display / 28px Bold</span><span class="meta">--text-display</span></div>
+          <div class="type-row"><span class="spec t-h1">Heading 1 / 22px Bold</span><span class="meta">--text-h1</span></div>
+          <div class="type-row"><span class="spec t-h2">Heading 2 / 17px Semibold</span><span class="meta">--text-h2</span></div>
+          <div class="type-row"><span class="spec t-h3">Heading 3 / 14px Semibold</span><span class="meta">--text-h3</span></div>
+          <div class="type-row"><span class="spec t-body">Body text / 13px Regular. The quick brown fox jumps over the lazy dog.</span><span class="meta">--text-body</span></div>
+          <div class="type-row"><span class="spec t-label">Label / 12px Medium</span><span class="meta">--text-label</span></div>
+          <div class="type-row"><span class="spec t-caption">Caption / 11px Regular muted</span><span class="meta">--text-caption</span></div>
+          <div class="type-row"><span class="spec t-mono" style="font-size:13px;">00:00:30:00 · Timecode Mono</span><span class="meta">--font-mono</span></div>
+        </div>
+      </div>
+
+      <!-- Spacing -->
+      <div class="ds-section" id="ds-spacing">
+        <h2>Spacing</h2>
+        <p>A 4px base scale keeps rhythm consistent across the app.</p>
+        <div class="spacing-demo" id="dsSpacingDemo"></div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="ds-section" id="ds-buttons">
+        <h2>Buttons</h2>
+        <p>Four button variants with clear hover, active, and disabled states.</p>
+        <div class="component-showcase">
+          <div class="showcase-group">
+            <h4>Variants</h4>
+            <div class="showcase-row">
+              <button class="btn btn-primary">Primary</button>
+              <button class="btn btn-secondary">Secondary</button>
+              <button class="btn btn-tertiary">Tertiary</button>
+              <button class="btn btn-danger">Danger</button>
+              <button class="btn btn-primary" disabled>Disabled</button>
+            </div>
+          </div>
+          <div class="showcase-group">
+            <h4>Sizes & Icon Buttons</h4>
+            <div class="showcase-row">
+              <button class="btn btn-primary btn-sm">Small</button>
+              <button class="btn btn-primary">Default</button>
+              <button class="btn btn-primary btn-lg">Large</button>
+              <button class="btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4"/></svg></button>
+              <button class="btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inputs -->
+      <div class="ds-section" id="ds-inputs">
+        <h2>Inputs</h2>
+        <p>Text fields, search boxes, and selects with focus and error states.</p>
+        <div class="component-showcase">
+          <div class="showcase-group">
+            <h4>Text Inputs</h4>
+            <div class="showcase-row" style="flex-direction:column; align-items:stretch; max-width:320px;">
+              <input type="text" class="input" placeholder="Default input">
+              <input type="text" class="input" value="Focused value" style="border-color:var(--primary); box-shadow:0 0 0 3px var(--accent-100);">
+              <input type="text" class="input error" value="Error state">
+              <input type="text" class="input" value="Disabled" disabled style="opacity:0.5;">
+            </div>
+          </div>
+          <div class="showcase-group">
+            <h4>Search & Select</h4>
+            <div class="showcase-row" style="flex-direction:column; align-items:stretch; max-width:320px; gap:12px;">
+              <div class="search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="input" placeholder="Search...">
+              </div>
+              <select class="select"><option>Select an option</option><option>Option A</option><option>Option B</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selectors -->
+      <div class="ds-section" id="ds-selectors">
+        <h2>Selectors</h2>
+        <p>Checkboxes, switches, sliders, tabs, and segmented controls.</p>
+        <div class="component-showcase">
+          <div class="showcase-group">
+            <h4>Checkbox & Switch</h4>
+            <div class="showcase-row">
+              <label class="checkbox"><input type="checkbox" checked><span class="box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span> Checked</label>
+              <label class="checkbox"><input type="checkbox"><span class="box"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span> Unchecked</label>
+              <label class="switch"><input type="checkbox" checked><span class="track"></span></label>
+              <label class="switch"><input type="checkbox"><span class="track"></span></label>
+            </div>
+          </div>
+          <div class="showcase-group">
+            <h4>Slider</h4>
+            <div class="showcase-row" style="flex-direction:column; align-items:stretch; max-width:320px;">
+              <input type="range" class="slider" value="60">
+              <input type="range" class="slider" value="30" disabled style="opacity:0.5;">
+            </div>
+          </div>
+          <div class="showcase-group">
+            <h4>Tabs & Segmented</h4>
+            <div class="showcase-row" style="flex-direction:column; align-items:stretch; gap:16px;">
+              <div class="tabs">
+                <span class="tab active">Active Tab</span>
+                <span class="tab">Inactive</span>
+                <span class="tab">Another</span>
+              </div>
+              <div class="segmented">
+                <button class="active">Option 1</button>
+                <button>Option 2</button>
+                <button>Option 3</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="ds-section" id="ds-badges">
+        <h2>Badges & Status</h2>
+        <p>Semantic status indicators and labels.</p>
+        <div class="showcase-row">
+          <span class="badge badge-neutral">Neutral</span>
+          <span class="badge badge-accent">Accent</span>
+          <span class="badge badge-success">Success</span>
+          <span class="badge badge-warning">Warning</span>
+          <span class="badge badge-error">Error</span>
+          <span class="badge badge-info">Info</span>
+        </div>
+      </div>
+
+      <!-- Overlays -->
+      <div class="ds-section" id="ds-overlays">
+        <h2>Overlays</h2>
+        <p>Modals, tooltips, and context menus.</p>
+        <div class="showcase-row">
+          <button class="btn btn-secondary" onclick="document.getElementById('modal-demo').classList.add('open')">Open Modal</button>
+          <span class="btn btn-secondary" data-tooltip="This is a tooltip">Hover for tooltip</span>
+        </div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="ds-section" id="ds-feedback">
+        <h2>Feedback</h2>
+        <p>Toasts, progress bars, and empty states.</p>
+        <div class="component-showcase">
+          <div class="showcase-group">
+            <h4>Toast Notifications</h4>
+            <div class="showcase-row">
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Project saved successfully', 'success')">Success Toast</button>
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Export failed. Try again.', 'error')">Error Toast</button>
+              <button class="btn btn-secondary btn-sm" onclick="showToast('New version available', 'info')">Info Toast</button>
+            </div>
+          </div>
+          <div class="showcase-group">
+            <h4>Progress Bars</h4>
+            <div class="showcase-row" style="flex-direction:column; align-items:stretch; max-width:320px; gap:12px;">
+              <div class="progress"><div class="progress-fill" style="width:35%;"></div></div>
+              <div class="progress"><div class="progress-fill success" style="width:80%;"></div></div>
+            </div>
+          </div>
+          <div class="showcase-group">
+            <h4>Empty State</h4>
+            <div class="panel" style="max-width:320px;">
+              <div class="empty-state" style="padding: var(--space-6);">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <h3 style="font-size:12px;">Nothing here yet</h3>
+                <p style="font-size:10px;">Items you create will appear here.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media Assets -->
+      <div class="ds-section" id="ds-media">
+        <h2>Media Assets</h2>
+        <p>Media library cards and thumbnail treatments.</p>
+        <div class="showcase-row" id="dsMediaShowcase" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;"></div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="ds-section" id="ds-timeline">
+        <h2>Timeline Components</h2>
+        <p>Track headers, clips, and waveform treatments.</p>
+        <div class="panel" style="background:var(--bg-timeline); border-color:var(--border-on-media); overflow:hidden;">
+          <div style="display:flex;">
+            <div style="width:100px; background:var(--bg-media-2); border-right:1px solid var(--border-on-media); flex-shrink:0;">
+              <div style="height:24px; border-bottom:1px solid var(--border-on-media);"></div>
+              <div style="height:32px; display:flex; align-items:center; padding:0 8px; border-bottom:1px solid var(--border-on-media);">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--track-video);margin-right:6px;"></span>
+                <span style="font-size:9px;color:var(--text-on-media-dim);flex:1;">V1</span>
+                <span style="font-size:9px;color:var(--text-on-media-dim);">👁</span>
+              </div>
+              <div style="height:32px; display:flex; align-items:center; padding:0 8px; border-bottom:1px solid var(--border-on-media);">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--track-audio);margin-right:6px;"></span>
+                <span style="font-size:9px;color:var(--text-on-media-dim);flex:1;">A1</span>
+                <span style="font-size:9px;color:var(--text-on-media-dim);">🔊</span>
+              </div>
+            </div>
+            <div style="flex:1; background:var(--bg-timeline);">
+              <div style="height:24px; background:var(--bg-timeline-ruler); border-bottom:1px solid var(--border-on-media); position:relative;">
+                <span style="position:absolute;left:8px;top:4px;font-size:9px;font-family:var(--font-mono);color:var(--text-on-media-dim);">00:00</span>
+                <span style="position:absolute;left:88px;top:4px;font-size:9px;font-family:var(--font-mono);color:var(--text-on-media-dim);">00:05</span>
+                <span style="position:absolute;left:168px;top:4px;font-size:9px;font-family:var(--font-mono);color:var(--text-on-media-dim);">00:10</span>
+              </div>
+              <div style="height:32px; border-bottom:1px solid var(--border-on-media); position:relative;">
+                <div style="position:absolute;left:4px;top:2px;bottom:2px;width:120px;background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:4px;"></div>
+                <div style="position:absolute;left:140px;top:2px;bottom:2px;width:80px;background:linear-gradient(135deg,#1e40af,#3b82f6);border-radius:4px;"></div>
+              </div>
+              <div style="height:32px; border-bottom:1px solid var(--border-on-media); position:relative;">
+                <div style="position:absolute;left:4px;top:2px;bottom:2px;width:200px;background:linear-gradient(135deg,#4c1d95,#7c3aed);border-radius:4px;display:flex;align-items:center;padding:0 4px;gap:1px;">
+                  <div style="flex:1;height:60%;background:rgba(255,255,255,0.4);border-radius:1px;"></div>
+                  <div style="flex:1;height:90%;background:rgba(255,255,255,0.4);border-radius:1px;"></div>
+                  <div style="flex:1;height:40%;background:rgba(255,255,255,0.4);border-radius:1px;"></div>
+                  <div style="flex:1;height:80%;background:rgba(255,255,255,0.4);border-radius:1px;"></div>
+                  <div style="flex:1;height:55%;background:rgba(255,255,255,0.4);border-radius:1px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playback -->
+      <div class="ds-section" id="ds-player">
+        <h2>Playback Controls</h2>
+        <p>Transport controls, timecode, and scrubber.</p>
+        <div class="panel" style="background:var(--bg-media); border-color:var(--border-on-media); padding: var(--space-4);">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn-icon btn-icon-dark"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg></button>
+            <button class="btn-icon btn-icon-dark"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><polygon points="5 20 5 4 15 12 5 20"/></svg></button>
+            <button class="play-btn" style="width:32px;height:32px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
+            <button class="btn-icon btn-icon-dark"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><polygon points="19 4 19 20 9 12 19 4"/></svg></button>
+            <span class="timecode" style="font-size:12px;">00:00:12:15 <span style="color:var(--text-on-media-dim);">/ 00:00:30:00</span></span>
+            <div class="scrubber" style="flex:1;">
+              <div class="scrubber-track"></div>
+              <div class="scrubber-fill" style="width:40%;"></div>
+              <div class="scrubber-head" style="left:40%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+<div class="modal-overlay" id="modal-new-project">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">New Project</h2>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Project Name</label>
+        <input type="text" class="input" id="newProjectName" placeholder="My Awesome Video" value="Untitled Project">
+      </div>
+      <div class="field">
+        <label>Resolution</label>
+        <select class="select" id="newProjectRes">
+          <option value="3840x2160">4K UHD (3840 × 2160)</option>
+          <option value="1920x1080" selected>1080p Full HD (1920 × 1080)</option>
+          <option value="1280x720">720p HD (1280 × 720)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Frame Rate</label>
+        <select class="select" id="newProjectFps">
+          <option value="23.976">23.976 fps</option>
+          <option value="24">24 fps</option>
+          <option value="25">25 fps</option>
+          <option value="29.97" selected>29.97 fps</option>
+          <option value="30">30 fps</option>
+          <option value="60">60 fps</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-new-project')">Cancel</button>
+      <button class="btn btn-primary" id="btnCreateProject">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-demo">
+  <div class="modal" style="width: 360px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Demo Modal</h2>
+    </div>
+    <div class="modal-body">
+      <p class="t-body" style="color:var(--text-secondary);">This is a demonstration modal from the Design System. It uses the same overlay, elevation, and typography as the rest of the app.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal('modal-demo')">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Progress Overlay -->
+<div class="export-progress-overlay" id="exportProgressOverlay">
+  <div class="export-progress-card">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom: var(--space-4);">
+      <div class="brand-mark" style="width:36px;height:36px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div>
+        <div class="t-h3" id="exportStatusTitle">Exporting video...</div>
+        <div class="t-caption" id="exportStatusSub">Encoding H.264 · 1080p</div>
+      </div>
+    </div>
+    <div class="progress" style="height:8px; margin-bottom: var(--space-3);">
+      <div class="progress-fill" id="exportProgressFill" style="width:0%;"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="t-mono t-label" id="exportPercent">0%</span>
+      <span class="t-caption" id="exportRemaining">Calculating...</span>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top: var(--space-5);">
+      <button class="btn btn-secondary" id="btnCancelExport">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   LUMAFORGE APPLICATION LOGIC
+   ============================================================ */
+
+/* ---------- Mock Data ---------- */
+const MOCK_PROJECTS = [
+  { id: 1, name: "Sunset Drive — Commercial", resolution: "4K UHD", fps: "23.976", modified: "2 hours ago", duration: "02:34", color: "sunset" },
+  { id: 2, name: "Product Launch Teaser", resolution: "1080p", fps: "29.97", modified: "Yesterday", duration: "00:45", color: "ocean" },
+  { id: 3, name: "Travel Vlog — Iceland", resolution: "4K UHD", fps: "30", modified: "3 days ago", duration: "12:18", color: "mountain" },
+  { id: 4, name: "Podcast Intro Sequence", resolution: "1080p", fps: "29.97", modified: "1 week ago", duration: "00:15", color: "forest" },
+  { id: 5, name: "Wedding Highlight Reel", resolution: "4K UHD", fps: "23.976", modified: "2 weeks ago", duration: "05:42", color: "rose" },
+  { id: 6, name: "Tech Review — Noise Cancel", resolution: "1080p", fps: "30", modified: "3 weeks ago", duration: "08:20", color: "tech" },
+];
+
+const MOCK_MEDIA = [
+  { id: 1, name: "Drone_Shot_001.mp4", type: "video", duration: "00:12", meta: "4K · 23.98fps", scene: "mountain" },
+  { id: 2, name: "City_Timelapse.mp4", type: "video", duration: "00:08", meta: "4K · 30fps", scene: "city" },
+  { id: 3, name: "Ocean_Waves.mp4", type: "video", duration: "00:15", meta: "1080p · 24fps", scene: "ocean" },
+  { id: 4, name: "Forest_Aerial.mp4", type: "video", duration: "00:20", meta: "4K · 25fps", scene: "forest" },
+  { id: 5, name: "Interview_A.mp4", type: "video", duration: "02:30", meta: "1080p · 30fps", scene: "studio" },
+  { id: 6, name: "Background_Music.wav", type: "audio", duration: "03:45", meta: "48kHz · Stereo", scene: "wave" },
+  { id: 7, name: "Ambience_Forest.wav", type: "audio", duration: "01:12", meta: "48kHz · Stereo", scene: "wave" },
+  { id: 8, name: "Logo_Animation.png", type: "image", duration: "—", meta: "1920×1080 · PNG", scene: "logo" },
+  { id: 9, name: "Lower_Third_Template.svg", type: "image", duration: "—", meta: "Vector · SVG", scene: "title" },
+  { id: 10, name: "B-Roll_Coffee.mp4", type: "video", duration: "00:06", meta: "1080p · 60fps", scene: "coffee" },
+];
+
+const MOCK_EFFECTS = [
+  { id: 1, name: "Cinematic Grade", category: "color", desc: "Teal & orange film look with lifted blacks.", params: { "Contrast": 15, "Saturation": 8, "Temperature": -5, "Tint": 0 } },
+  { id: 2, name: "Vintage Film", category: "color", desc: "Aged film emulation with grain and halation.", params: { "Grain": 20, "Fade": 12, "Vignette": 15 } },
+  { id: 3, name: "Glow Bloom", category: "stylize", desc: "Soft dreamy bloom around highlights.", params: { "Intensity": 30, "Threshold": 70, "Radius": 40 } },
+  { id: 4, name: "Chromatic Aberration", category: "distort", desc: "RGB channel separation for a lens effect.", params: { "Amount": 8, "Direction": "Radial" } },
+  { id: 5, name: "Film Grain", category: "stylize", desc: "Analog film grain overlay.", params: { "Intensity": 15, "Size": 2 } },
+  { id: 6, name: "Green Screen Key", category: "keying", desc: "Chroma key for green screen footage.", params: { "Tolerance": 40, "Softness": 10, "Spill": 5 } },
+  { id: 7, name: "Cross Dissolve", category: "transition", desc: "Smooth crossfade between clips.", params: { "Duration": "1.0s" } },
+  { id: 8, name: "Whip Pan", category: "transition", desc: "Fast horizontal whip transition.", params: { "Duration": "0.5s", "Direction": "Left" } },
+  { id: 9, name: "Noise Reduction", category: "audio", desc: "Reduce background hiss and noise.", params: { "Strength": 60, "Preserve": "Speech" } },
+  { id: 10, name: "Vignette", category: "color", desc: "Darken edges to focus the subject.", params: { "Amount": 25, "Feather": 50 } },
+  { id: 11, name: "Glitch", category: "distort", desc: "Digital glitch and datamosh effect.", params: { "Intensity": 20, "Frequency": "Random" } },
+  { id: 12, name: "Speed Ramp", category: "transition", desc: "Smooth speed change transition.", params: { "In": "1x", "Out": "0.5x" } },
+];
+
+const MOCK_TRACKS = [
+  { id: "V2", name: "V2", type: "video", color: "var(--track-overlay)", visible: true, muted: false, clips: [
+    { id: "c5", name: "Logo_Overlay", start: 8, duration: 4, type: "overlay" },
+  ]},
+  { id: "V1", name: "V1", type: "video", color: "var(--track-video)", visible: true, muted: false, clips: [
+    { id: "c1", name: "Drone_Shot_001", start: 0, duration: 12, type: "video" },
+    { id: "c2", name: "City_Timelapse", start: 12, duration: 8, type: "video alt" },
+    { id: "c3", name: "Ocean_Waves", start: 20, duration: 10, type: "video" },
+  ]},
+  { id: "T1", name: "Titles", type: "title", color: "var(--track-title)", visible: true, muted: false, clips: [
+    { id: "c4", name: "Main_Title", start: 2, duration: 5, type: "title" },
+  ]},
+  { id: "A1", name: "A1", type: "audio", color: "var(--track-audio)", visible: true, muted: false, clips: [
+    { id: "a1", name: "Background_Music", start: 0, duration: 30, type: "audio" },
+  ]},
+  { id: "A2", name: "A2", type: "audio", color: "var(--track-audio)", visible: true, muted: false, clips: [
+    { id: "a2", name: "Ambience_Forest", start: 5, duration: 12, type: "audio" },
+  ]},
+];
+
+const TOTAL_DURATION = 30; // seconds
+
+/* ---------- Cinematic SVG Scenes ---------- */
+function sceneSVG(scene, w = 640, h = 360) {
+  const scenes = {
+    mountain: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sky-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a5f"/><stop offset="60%" stop-color="#b45309"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+      <rect width="640" height="360" fill="url(#sky-m)"/>
+      <circle cx="500" cy="120" r="40" fill="#fef3c7" opacity="0.9"/>
+      <path d="M0 260 L120 160 L200 220 L320 120 L440 200 L540 150 L640 230 L640 360 L0 360 Z" fill="#1e293b"/>
+      <path d="M0 300 L100 240 L180 280 L300 200 L420 260 L520 220 L640 280 L640 360 L0 360 Z" fill="#0f172a"/>
+      <path d="M120 160 L140 180 L100 180 Z" fill="#e2e8f0" opacity="0.6"/>
+      <path d="M320 120 L340 140 L300 140 Z" fill="#e2e8f0" opacity="0.6"/>
+    </svg>`,
+    city: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sky-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a5f"/></linearGradient></defs>
+      <rect width="640" height="360" fill="url(#sky-c)"/>
+      <circle cx="80" cy="60" r="2" fill="#fff"/><circle cx="200" cy="40" r="1.5" fill="#fff"/><circle cx="350" cy="80" r="2" fill="#fff"/><circle cx="500" cy="50" r="1.5" fill="#fff"/><circle cx="580" cy="100" r="2" fill="#fff"/>
+      <rect x="40" y="180" width="60" height="180" fill="#1e293b"/>
+      <rect x="110" y="140" width="50" height="220" fill="#0f172a"/>
+      <rect x="170" y="200" width="70" height="160" fill="#1e293b"/>
+      <rect x="250" y="120" width="60" height="240" fill="#0f172a"/>
+      <rect x="320" y="170" width="80" height="190" fill="#1e293b"/>
+      <rect x="410" y="100" width="55" height="260" fill="#0f172a"/>
+      <rect x="475" y="190" width="65" height="170" fill="#1e293b"/>
+      <rect x="550" y="150" width="50" height="210" fill="#0f172a"/>
+      <g fill="#fbbf24" opacity="0.7">
+        <rect x="50" y="200" width="6" height="8"/><rect x="65" y="220" width="6" height="8"/><rect x="50" y="250" width="6" height="8"/>
+        <rect x="120" y="160" width="6" height="8"/><rect x="135" y="190" width="6" height="8"/><rect x="120" y="230" width="6" height="8"/>
+        <rect x="260" y="140" width="6" height="8"/><rect x="280" y="180" width="6" height="8"/><rect x="260" y="220" width="6" height="8"/>
+        <rect x="420" y="120" width="6" height="8"/><rect x="440" y="160" width="6" height="8"/><rect x="420" y="200" width="6" height="8"/>
+        <rect x="560" y="170" width="6" height="8"/><rect x="575" y="210" width="6" height="8"/>
+      </g>
+    </svg>`,
+    ocean: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sky-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+      <linearGradient id="sea-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#082f49"/></linearGradient></defs>
+      <rect width="640" height="200" fill="url(#sky-o)"/>
+      <circle cx="520" cy="80" r="35" fill="#fef9c3" opacity="0.8"/>
+      <rect y="200" width="640" height="160" fill="url(#sea-o)"/>
+      <path d="M0 220 Q80 210 160 220 T320 220 T480 220 T640 220 L640 240 L0 240 Z" fill="#7dd3fc" opacity="0.4"/>
+      <path d="M0 250 Q100 240 200 250 T400 250 T640 250 L640 270 L0 270 Z" fill="#bae6fd" opacity="0.3"/>
+      <path d="M0 290 Q120 280 240 290 T480 290 T640 290 L640 310 L0 310 Z" fill="#e0f2fe" opacity="0.2"/>
+    </svg>`,
+    forest: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sky-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#a7f3d0"/></linearGradient></defs>
+      <rect width="640" height="360" fill="url(#sky-f)"/>
+      <g fill="#064e3b">
+        <polygon points="80,360 40,200 120,200"/><polygon points="80,280 30,150 130,150"/><polygon points="80,220 45,110 115,110"/>
+        <polygon points="200,360 160,180 240,180"/><polygon points="200,280 150,130 250,130"/><polygon points="200,220 165,90 235,90"/>
+        <polygon points="340,360 300,190 380,190"/><polygon points="340,280 290,140 390,140"/><polygon points="340,220 305,100 375,100"/>
+        <polygon points="480,360 440,170 520,170"/><polygon points="480,280 430,120 530,120"/><polygon points="480,220 445,80 515,80"/>
+        <polygon points="600,360 560,200 640,200"/><polygon points="600,280 550,150 650,150"/>
+      </g>
+      <rect y="340" width="640" height="20" fill="#022c22"/>
+    </svg>`,
+    studio: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <rect width="640" height="360" fill="#1c1917"/>
+      <rect x="0" y="280" width="640" height="80" fill="#292524"/>
+      <circle cx="320" cy="160" r="70" fill="#44403c"/>
+      <circle cx="320" cy="160" r="50" fill="#57534e"/>
+      <circle cx="320" cy="140" r="25" fill="#a8a29e"/>
+      <rect x="295" y="165" width="50" height="60" rx="10" fill="#78716c"/>
+      <rect x="60" y="60" width="80" height="50" rx="4" fill="#292524" stroke="#44403c"/>
+      <circle cx="100" cy="85" r="15" fill="#44403c"/>
+      <rect x="500" y="60" width="80" height="50" rx="4" fill="#292524" stroke="#44403c"/>
+      <circle cx="540" cy="85" r="15" fill="#44403c"/>
+      <rect x="280" y="30" width="80" height="40" rx="4" fill="#292524"/>
+      <circle cx="320" cy="50" r="12" fill="#dc2626"/>
+    </svg>`,
+    wave: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <rect width="640" height="360" fill="#1e1b4b"/>
+      <g fill="#8b5cf6" opacity="0.7">
+        ${Array.from({length: 60}, (_, i) => {
+          const x = i * 11;
+          const h = 40 + Math.sin(i * 0.5) * 30 + Math.random() * 40;
+          return `<rect x="${x}" y="${180 - h/2}" width="6" height="${h}" rx="3"/>`;
+        }).join('')}
+      </g>
+      <g fill="#a78bfa" opacity="0.4">
+        ${Array.from({length: 60}, (_, i) => {
+          const x = i * 11;
+          const h = 20 + Math.cos(i * 0.3) * 20 + Math.random() * 30;
+          return `<rect x="${x}" y="${180 - h/2}" width="6" height="${h}" rx="3"/>`;
+        }).join('')}
+      </g>
+    </svg>`,
+    logo: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <rect width="640" height="360" fill="#0f172a"/>
+      <circle cx="320" cy="180" r="80" fill="none" stroke="#3b82f6" stroke-width="4"/>
+      <path d="M320 120 L360 180 L320 240 L280 180 Z" fill="#3b82f6"/>
+      <text x="320" y="300" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="20" font-weight="bold">LUMAFORGE</text>
+    </svg>`,
+    title: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <rect width="640" height="360" fill="#78350f"/>
+      <rect x="40" y="140" width="560" height="80" rx="8" fill="#f59e0b" opacity="0.9"/>
+      <text x="320" y="190" text-anchor="middle" fill="#1c1917" font-family="sans-serif" font-size="36" font-weight="bold">LOWER THIRD</text>
+    </svg>`,
+    coffee: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <rect width="640" height="360" fill="#292524"/>
+      <rect x="0" y="260" width="640" height="100" fill="#44403c"/>
+      <ellipse cx="320" cy="200" rx="60" ry="20" fill="#78716c"/>
+      <path d="M280 200 L280 280 Q280 300 320 300 Q360 300 360 280 L360 200 Z" fill="#a8a29e"/>
+      <ellipse cx="320" cy="200" rx="40" ry="12" fill="#78350f"/>
+      <path d="M360 220 Q390 220 390 250 Q390 280 360 280" fill="none" stroke="#a8a29e" stroke-width="8"/>
+      <path d="M300 160 Q310 140 300 120 M320 160 Q330 140 320 120 M340 160 Q350 140 340 120" stroke="#d6d3d1" stroke-width="3" fill="none" opacity="0.5"/>
+    </svg>`,
+    sunset: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c2d12"/><stop offset="50%" stop-color="#ea580c"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient></defs><rect width="640" height="360" fill="url(#s)"/><circle cx="320" cy="200" r="60" fill="#fef3c7"/><path d="M0 280 Q160 250 320 280 T640 280 L640 360 L0 360Z" fill="#431407"/></svg>`,
+    rose: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9f1239"/><stop offset="100%" stop-color="#fda4af"/></linearGradient></defs><rect width="640" height="360" fill="url(#r)"/><circle cx="320" cy="180" r="80" fill="#fff1f2" opacity="0.3"/><circle cx="320" cy="180" r="50" fill="#fff1f2" opacity="0.5"/></svg>`,
+    tech: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg"><rect width="640" height="360" fill="#020617"/><g stroke="#1e40af" stroke-width="1">${Array.from({length:20},(_,i)=>`<line x1="${i*32}" y1="0" x2="${i*32}" y2="360"/>`).join('')}${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*32}" x2="640" y2="${i*32}"/>`).join('')}</g><rect x="220" y="120" width="200" height="120" rx="8" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/><circle cx="320" cy="180" r="30" fill="#3b82f6"/><text x="320" y="185" text-anchor="middle" fill="#fff" font-size="14" font-family="monospace">AI</text></svg>`,
+  };
+  return scenes[scene] || scenes.mountain;
+}
+
+/* ---------- State ---------- */
+const state = {
+  currentScreen: 'dashboard',
+  currentProject: null,
+  selectedMedia: null,
+  selectedClip: null,
+  playing: false,
+  currentTime: 0,
+  totalDuration: TOTAL_DURATION,
+  zoom: 100,
+  mediaFilter: 'all',
+  mediaSearch: '',
+  effectCategory: 'all',
+  effectSearch: '',
+  selectedEffect: null,
+  tracks: JSON.parse(JSON.stringify(MOCK_TRACKS)),
+  exportSettings: { format: 'MP4', resolution: '1920x1080', fps: '29.97', codec: 'h264', bitrate: 12 },
+  exportInterval: null,
+};
+
+/* ---------- Utilities ---------- */
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+
+function formatTimecode(seconds, fps = 30) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  const f = Math.floor((seconds % 1) * fps);
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}:${String(f).padStart(2,'0')}`;
+}
+
+function formatDuration(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function showToast(message, type = 'info') {
+  const container = $('#toastContainer');
+  const icons = {
+    success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `${icons[type]}<span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('leaving');
+    setTimeout(() => toast.remove(), 200);
+  }, 3000);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ---------- Navigation ---------- */
+function navigateTo(screen) {
+  state.currentScreen = screen;
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(`screen-${screen}`);
+  if (target) target.classList.add('active');
+  $$('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.screen === screen));
+  if (screen === 'dashboard') renderProjects();
+  if (screen === 'editor') { renderMedia(); renderTimeline(); renderInspector(); }
+  if (screen === 'effects') renderEffects();
+  if (screen === 'export') renderExportSummary();
+  if (screen === 'settings') renderSettings('general');
+  if (screen === 'designsystem') renderDesignSystem();
+}
+
+$$('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => navigateTo(tab.dataset.screen));
+});
+
+/* ---------- Dashboard ---------- */
+function renderProjects(filter = '') {
+  const grid = $('#projectGrid');
+  const empty = $('#projectEmpty');
+  const filtered = MOCK_PROJECTS.filter(p =>
+    p.name.toLowerCase().includes(filter.toLowerCase())
+  );
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  grid.innerHTML = filtered.map(p => `
+    <div class="project-card" data-project-id="${p.id}">
+      <div class="project-thumb">
+        ${sceneSVG(p.color)}
+        <span class="duration">${p.duration}</span>
+      </div>
+      <div class="project-info">
+        <div class="project-name">${p.name}</div>
+        <div class="project-meta">
+          <span>${p.resolution}</span><span class="sep"></span>
+          <span>${p.fps} fps</span><span class="sep"></span>
+          <span>${p.modified}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  $$('.project-card').forEach(card => {
+    card.addEventListener('click', () => openProject(parseInt(card.dataset.projectId)));
+  });
+}
+
+function openProject(id) {
+  const project = MOCK_PROJECTS.find(p => p.id === id);
+  if (!project) return;
+  state.currentProject = project;
+  $('#headerProjectName').textContent = project.name;
+  $('#saveStatusText').textContent = 'Saved';
+  showToast(`Opened "${project.name}"`, 'success');
+  navigateTo('editor');
+}
+
+$('#projectSearch').addEventListener('input', (e) => renderProjects(e.target.value));
+$('#projectSort').addEventListener('change', () => showToast('Sorting updated', 'info'));
+
+$$('#viewToggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('#viewToggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    showToast(`Switched to ${btn.dataset.view} view`, 'info');
+  });
+});
+
+$('#btnNewProject').addEventListener('click', () => openModal('modal-new-project'));
+$('#btnOpenProject').addEventListener('click', () => {
+  showToast('Opening project browser...', 'info');
+});
+
+$('#btnCreateProject').addEventListener('click', () => {
+  const name = $('#newProjectName').value || 'Untitled Project';
+  const project = {
+    id: Date.now(),
+    name,
+    resolution: $('#newProjectRes').selectedOptions[0].text.split(' ')[0],
+    fps: $('#newProjectFps').value,
+    modified: 'Just now',
+    duration: '00:00',
+    color: 'mountain',
+  };
+  MOCK_PROJECTS.unshift(project);
+  $('#headerProjectName').textContent = name;
+  state.currentProject = project;
+  closeModal('modal-new-project');
+  showToast(`Project "${name}" created`, 'success');
+  renderProjects();
+  navigateTo('editor');
+});
+
+/* ---------- Editor: Media Library ---------- */
+function renderMedia() {
+  const grid = $('#mediaGrid');
+  const filtered = MOCK_MEDIA.filter(m => {
+    const matchesType = state.mediaFilter === 'all' || m.type === state.mediaFilter;
+    const matchesSearch = m.name.toLowerCase().includes(state.mediaSearch.toLowerCase());
+    return matchesType && matchesSearch;
+  });
+  grid.innerHTML = filtered.map(m => `
+    <div class="media-item ${state.selectedMedia === m.id ? 'selected' : ''}" data-media-id="${m.id}">
+      <div class="media-thumb">
+        ${sceneSVG(m.scene)}
+        <span class="type-badge">${m.type === 'video' ? 'VID' : m.type === 'audio' ? 'AUD' : 'IMG'}</span>
+        ${m.type !== 'image' ? `<span class="dur">${m.duration}</span>` : ''}
+      </div>
+      <div class="media-info">
+        <div class="media-name">${m.name}</div>
+        <div class="media-meta">${m.meta}</div>
+      </div>
+    </div>
+  `).join('');
+  $$('.media-item').forEach(item => {
+    item.addEventListener('click', () => selectMedia(parseInt(item.dataset.mediaId)));
+  });
+}
+
+function selectMedia(id) {
+  state.selectedMedia = id;
+  const media = MOCK_MEDIA.find(m => m.id === id);
+  renderMedia();
+  // Update preview
+  const frame = $('#previewFrame');
+  frame.innerHTML = sceneSVG(media.scene) + '<div class="safe-area"></div>';
+  showToast(`Selected: ${media.name}`, 'info');
+}
+
+$('#mediaSearch').addEventListener('input', (e) => {
+  state.mediaSearch = e.target.value;
+  renderMedia();
+});
+
+$$('#mediaFilters .media-filter').forEach(f => {
+  f.addEventListener('click', () => {
+    $$('#mediaFilters .media-filter').forEach(x => x.classList.remove('active'));
+    f.classList.add('active');
+    state.mediaFilter = f.dataset.type;
+    renderMedia();
+  });
+});
+
+$('#btnImportMedia').addEventListener('click', () => showToast('Import dialog would open here', 'info'));
+
+/* ---------- Editor: Timeline ---------- */
+const PX_PER_SEC = 20; // at zoom 100%
+
+function renderTimeline() {
+  renderTrackHeaders();
+  renderRuler();
+  renderLanes();
+  updatePlayhead();
+}
+
+function renderTrackHeaders() {
+  const container = $('#trackHeaders');
+  container.innerHTML = '<div class="track-header-spacer"></div>' + state.tracks.map(t => `
+    <div class="track-header">
+      <span class="track-dot" style="background:${t.color}"></span>
+      <span class="track-name">${t.name}</span>
+      <button class="track-btn ${t.muted ? 'muted' : ''}" data-track="${t.id}" data-action="mute" title="Mute">${t.type === 'audio' ? 'M' : 'S'}</button>
+      <button class="track-btn ${!t.visible ? 'muted' : ''}" data-track="${t.id}" data-action="visibility" title="Visibility">${t.visible ? '👁' : '🚫'}</button>
+    </div>
+  `).join('');
+  $$('.track-btn').forEach(btn => {
+    btn.addEventListener('click', () => toggleTrack(btn.dataset.track, btn.dataset.action));
+  });
+}
+
+function toggleTrack(trackId, action) {
+  const track = state.tracks.find(t => t.id === trackId);
+  if (!track) return;
+  if (action === 'mute') track.muted = !track.muted;
+  if (action === 'visibility') track.visible = !track.visible;
+  renderTrackHeaders();
+  renderLanes();
+  showToast(`${track.name} ${action === 'mute' ? (track.muted ? 'muted' : 'unmuted') : (track.visible ? 'shown' : 'hidden')}`, 'info');
+}
+
+function renderRuler() {
+  const ruler = $('#timelineRuler');
+  const pxPerSec = PX_PER_SEC * (state.zoom / 100);
+  const totalPx = TOTAL_DURATION * pxPerSec;
+  ruler.style.width = totalPx + 'px';
+  let html = '';
+  for (let s = 0; s <= TOTAL_DURATION; s++) {
+    const x = s * pxPerSec;
+    const isMajor = s % 5 === 0;
+    html += `<div class="ruler-tick ${isMajor ? 'major' : ''}" style="left:${x}px; height:${isMajor ? '100%' : '8px'}; top:${isMajor ? '0' : 'auto'}; bottom:${isMajor ? '0' : 'auto'};"></div>`;
+    if (isMajor) {
+      html += `<span class="ruler-label" style="left:${x}px;">${formatDuration(s)}</span>`;
+    }
+  }
+  ruler.innerHTML = html;
+  // Click to seek
+  ruler.onclick = (e) => {
+    const rect = ruler.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const time = x / pxPerSec;
+    seekTo(Math.max(0, Math.min(TOTAL_DURATION, time)));
+  };
+}
+
+function renderLanes() {
+  const content = $('#timelineContent');
+  const pxPerSec = PX_PER_SEC * (state.zoom / 100);
+  const totalPx = TOTAL_DURATION * pxPerSec;
+  content.style.width = totalPx + 'px';
+  content.style.setProperty('--beat', pxPerSec + 'px');
+
+  // Remove old lanes
+  $$('.timeline-lane').forEach(l => l.remove());
+
+  state.tracks.forEach(track => {
+    const lane = document.createElement('div');
+    lane.className = 'timeline-lane';
+    lane.style.opacity = track.visible ? '1' : '0.3';
+    track.clips.forEach(clip => {
+      const clipEl = document.createElement('div');
+      clipEl.className = `clip clip-${clip.type.split(' ')[0]} ${clip.type.includes('alt') ? 'alt' : ''} ${state.selectedClip === clip.id ? 'selected' : ''}`;
+      clipEl.style.left = (clip.start * pxPerSec) + 'px';
+      clipEl.style.width = (clip.duration * pxPerSec) + 'px';
+      clipEl.dataset.clipId = clip.id;
+      if (clip.type === 'audio') {
+        clipEl.innerHTML = `<div class="waveform">${Array.from({length: Math.max(10, Math.floor(clip.duration * 4))}, () => `<div class="bar" style="height:${20 + Math.random() * 60}%;"></div>`).join('')}</div><span class="clip-label">${clip.name}</span>`;
+      } else if (clip.type === 'video' || clip.type === 'video alt') {
+        const scene = clip.id === 'c1' ? 'mountain' : clip.id === 'c2' ? 'city' : 'ocean';
+        const thumbCount = Math.max(2, Math.floor(clip.duration / 3));
+        clipEl.innerHTML = `<div class="clip-thumbnails">${Array.from({length: thumbCount}, () => `<div class="thumb" style="width:${100/thumbCount}%; background-image:url('data:image/svg+xml;utf8,${encodeURIComponent(sceneSVG(scene, 100, 60))}');"></div>`).join('')}</div><span class="clip-label">${clip.name}</span>`;
+      } else {
+        clipEl.innerHTML = `<span class="clip-label">${clip.name}</span>`;
+      }
+      clipEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectClip(clip.id);
+      });
+      lane.appendChild(clipEl);
+    });
+    content.appendChild(lane);
+  });
+}
+
+function selectClip(clipId) {
+  state.selectedClip = clipId;
+  renderLanes();
+  renderInspector();
+  // Find clip info
+  let found = null;
+  state.tracks.forEach(t => t.clips.forEach(c => { if (c.id === clipId) found = { ...c, track: t.name }; }));
+  if (found) {
+    $('#statusSelection').textContent = `Selected: ${found.name}`;
+    // Seek to clip start
+    seekTo(found.start);
+  }
+}
+
+/* ---------- Editor: Inspector ---------- */
+function renderInspector() {
+  const body = $('#inspectorBody');
+  if (!state.selectedClip) {
+    $('#inspClipId').textContent = 'No clip selected';
+    $('#inspClipName').textContent = 'Select a clip to edit';
+    body.innerHTML = `<div class="empty-state" style="padding: var(--space-8);">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <p style="font-size:11px;">Click a clip in the timeline to inspect and adjust its properties.</p>
+    </div>`;
+    return;
+  }
+  let clip = null, track = null;
+  state.tracks.forEach(t => t.clips.forEach(c => { if (c.id === state.selectedClip) { clip = c; track = t; } }));
+  if (!clip) return;
+
+  $('#inspClipId').textContent = `${track.name} · ${clip.type.toUpperCase()}`;
+  $('#inspClipName').textContent = clip.name;
+
+  const isAudio = clip.type === 'audio';
+  body.innerHTML = `
+    <div class="insp-section">
+      <div class="insp-section-header">
+        <span class="insp-section-title">Transform</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="insp-section-content">
+        <div class="insp-row"><label>Position X</label><input type="number" class="input" value="0" style="width:70px;"></div>
+        <div class="insp-row"><label>Position Y</label><input type="number" class="input" value="0" style="width:70px;"></div>
+        <div class="insp-row"><label>Scale</label><input type="range" class="slider" min="10" max="200" value="100"><span class="val">100%</span></div>
+        <div class="insp-row"><label>Rotation</label><input type="range" class="slider" min="-180" max="180" value="0"><span class="val">0°</span></div>
+        <div class="insp-row"><label>Opacity</label><input type="range" class="slider" min="0" max="100" value="100"><span class="val">100%</span></div>
+      </div>
+    </div>
+    <div class="insp-section">
+      <div class="insp-section-header">
+        <span class="insp-section-title">Timing</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="insp-section-content">
+        <div class="insp-row"><label>Start</label><span class="val t-mono">${formatTimecode(clip.start)}</span></div>
+        <div class="insp-row"><label>Duration</label><span class="val t-mono">${formatTimecode(clip.duration)}</span></div>
+        <div class="insp-row"><label>Speed</label><select class="select" style="width:80px;"><option>100%</option><option>50%</option><option>200%</option></select></div>
+      </div>
+    </div>
+    ${isAudio ? `
+    <div class="insp-section">
+      <div class="insp-section-header">
+        <span class="insp-section-title">Audio</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="insp-section-content">
+        <div class="insp-row"><label>Volume</label><input type="range" class="slider" min="0" max="100" value="80"><span class="val">80%</span></div>
+        <div class="insp-row"><label>Pan</label><input type="range" class="slider" min="-100" max="100" value="0"><span class="val">0</span></div>
+        <div class="insp-row"><label>Mute</label><label class="switch"><input type="checkbox"><span class="track"></span></label></div>
+      </div>
+    </div>` : `
+    <div class="insp-section">
+      <div class="insp-section-header">
+        <span class="insp-section-title">Crop</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="insp-section-content">
+        <div class="insp-row"><label>Left</label><input type="number" class="input" value="0" style="width:70px;"></div>
+        <div class="insp-row"><label>Right</label><input type="number" class="input" value="0" style="width:70px;"></div>
+        <div class="insp-row"><label>Top</label><input type="number" class="input" value="0" style="width:70px;"></div>
+        <div class="insp-row"><label>Bottom</label><input type="number" class="input" value="0" style="width:70px;"></div>
+      </div>
+    </div>`}
+    <div class="insp-section">
+      <div class="insp-section-header">
+        <span class="insp-section-title">Effects</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="insp-section-content">
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="navigateTo('effects')">+ Add Effect</button>
+        <div class="badge badge-accent" style="align-self:flex-start;">Cinematic Grade</div>
+      </div>
+    </div>
+  `;
+
+  // Wire up sliders
+  $$('#inspectorBody .slider').forEach(slider => {
+    slider.addEventListener('input', () => {
+      const val = slider.parentElement.querySelector('.val');
+      if (val) val.textContent = slider.value + (slider.max === '180' ? '°' : '%');
+    });
+  });
+}
+
+// Collapsible sections
+document.addEventListener('click', (e) => {
+  const header = e.target.closest('.insp-section-header');
+  if (header) {
+    header.parentElement.classList.toggle('collapsed');
+  }
+});
+
+/* ---------- Editor: Playback ---------- */
+let playInterval = null;
+
+$('#btnPlay').addEventListener('click', () => {
+  state.playing = !state.playing;
+  const icon = $('#playIcon');
+  if (state.playing) {
+    icon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    playInterval = setInterval(() => {
+      state.currentTime += 0.1;
+      if (state.currentTime >= state.totalDuration) {
+        state.currentTime = 0;
+      }
+      updatePlaybackUI();
+    }, 100);
+  } else {
+    icon.innerHTML = '<polygon points="6 3 20 12 6 21 6 3"/>';
+    clearInterval(playInterval);
+  }
+});
+
+function seekTo(time) {
+  state.currentTime = Math.max(0, Math.min(state.totalDuration, time));
+  updatePlaybackUI();
+}
+
+function updatePlaybackUI() {
+  const pct = (state.currentTime / state.totalDuration) * 100;
+  $('#scrubberFill').style.width = pct + '%';
+  $('#scrubberHead').style.left = pct + '%';
+  $('#tcCurrent').textContent = formatTimecode(state.currentTime);
+  updatePlayhead();
+}
+
+function updatePlayhead() {
+  const pxPerSec = PX_PER_SEC * (state.zoom / 100);
+  const x = state.currentTime * pxPerSec;
+  const playhead = $('#playhead');
+  playhead.style.left = x + 'px';
+  playhead.style.height = 'calc(24px + ' + (state.tracks.length * 32) + 'px)';
+}
+
+// Scrubber interaction
+const scrubber = $('#scrubber');
+let isScrubbing = false;
+scrubber.addEventListener('mousedown', (e) => {
+  isScrubbing = true;
+  handleScrub(e);
+});
+document.addEventListener('mousemove', (e) => { if (isScrubbing) handleScrub(e); });
+document.addEventListener('mouseup', () => { isScrubbing = false; });
+
+function handleScrub(e) {
+  const rect = scrubber.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  seekTo(pct * state.totalDuration);
+}
+
+$('#volumeSlider').addEventListener('input', (e) => {
+  showToast(`Volume: ${e.target.value}%`, 'info');
+});
+
+$('#btnMute').addEventListener('click', () => showToast('Muted', 'info'));
+
+/* ---------- Editor: Zoom ---------- */
+function setZoom(value) {
+  state.zoom = Math.max(50, Math.min(200, value));
+  $('#zoomSlider').value = state.zoom;
+  renderRuler();
+  renderLanes();
+  updatePlayhead();
+}
+$('#zoomSlider').addEventListener('input', (e) => setZoom(parseInt(e.target.value)));
+$('#btnZoomIn').addEventListener('click', () => setZoom(state.zoom + 10));
+$('#btnZoomOut').addEventListener('click', () => setZoom(state.zoom - 10));
+
+/* ---------- Editor: Tool rail ---------- */
+$$('.tool-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.tool-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tool = btn.dataset.tool;
+    if (tool === 'export') navigateTo('export');
+    if (tool === 'effects' || tool === 'transitions') navigateTo('effects');
+    showToast(`${tool.charAt(0).toUpperCase() + tool.slice(1)} panel`, 'info');
+  });
+});
+
+/* ---------- Editor: Header actions ---------- */
+$('#btnUndo').addEventListener('click', () => showToast('Undo', 'info'));
+$('#btnRedo').addEventListener('click', () => showToast('Redo', 'info'));
+$('#btnHeaderSettings').addEventListener('click', () => navigateTo('settings'));
+$('#btnHeaderExport').addEventListener('click', () => navigateTo('export'));
+
+/* ---------- Effects ---------- */
+function renderEffects() {
+  const grid = $('#effectsGrid');
+  const filtered = MOCK_EFFECTS.filter(e => {
+    const matchesCat = state.effectCategory === 'all' || e.category === state.effectCategory;
+    const matchesSearch = e.name.toLowerCase().includes(state.effectSearch.toLowerCase()) ||
+                          e.desc.toLowerCase().includes(state.effectSearch.toLowerCase());
+    return matchesCat && matchesSearch;
+  });
+  grid.innerHTML = filtered.map(e => `
+    <div class="effect-card ${state.selectedEffect === e.id ? 'selected' : ''}" data-effect-id="${e.id}">
+      <div class="effect-thumb">
+        ${sceneSVG(e.category === 'color' ? 'sunset' : e.category === 'audio' ? 'wave' : e.category === 'transition' ? 'city' : 'mountain')}
+        <button class="fav" data-fav="${e.id}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+      </div>
+      <div class="effect-info">
+        <div class="effect-name">${e.name}</div>
+        <div class="effect-desc">${e.desc}</div>
+      </div>
+    </div>
+  `).join('');
+  $$('.effect-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.fav')) return;
+      selectEffect(parseInt(card.dataset.effectId));
+    });
+  });
+  $$('.fav').forEach(fav => {
+    fav.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fav.classList.toggle('active');
+      showToast(fav.classList.contains('active') ? 'Added to favorites' : 'Removed from favorites', 'info');
+    });
+  });
+}
+
+function selectEffect(id) {
+  state.selectedEffect = id;
+  const effect = MOCK_EFFECTS.find(e => e.id === id);
+  renderEffects();
+  renderEffectDetail(effect);
+}
+
+function renderEffectDetail(effect) {
+  const detail = $('#effectDetail .panel-body');
+  if (!effect) {
+    detail.innerHTML = `<div class="empty-state" style="padding: var(--space-8);">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      <p style="font-size:11px;">Select an effect to view and adjust its settings.</p>
+    </div>`;
+    return;
+  }
+  detail.innerHTML = `
+    <div style="margin-bottom: var(--space-4);">
+      <div class="t-h3" style="margin-bottom:2px;">${effect.name}</div>
+      <div class="t-caption">${effect.desc}</div>
+      <span class="badge badge-accent" style="margin-top:6px;">${effect.category}</span>
+    </div>
+    <hr class="divider" style="margin-bottom: var(--space-4);">
+    <div class="t-label" style="font-weight:600; margin-bottom: var(--space-3);">Parameters</div>
+    ${Object.entries(effect.params).map(([key, val]) => `
+      <div class="field" style="margin-bottom: var(--space-3);">
+        <label>${key}: <span class="t-mono" style="color:var(--primary);">${val}</span></label>
+        <input type="range" class="slider" min="0" max="100" value="${typeof val === 'number' ? val : 50}">
+      </div>
+    `).join('')}
+    <div style="display:flex; gap:8px; margin-top: var(--space-4);">
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="showToast('${effect.name} applied to selected clip', 'success')">Apply</button>
+      <button class="btn btn-secondary btn-sm">Reset</button>
+    </div>
+  `;
+  $$('#effectDetail .slider').forEach(s => {
+    s.addEventListener('input', () => {
+      const label = s.parentElement.querySelector('label .t-mono');
+      if (label) label.textContent = s.value;
+    });
+  });
+}
+
+$$('.effect-category').forEach(cat => {
+  cat.addEventListener('click', () => {
+    $$('.effect-category').forEach(c => c.classList.remove('active'));
+    cat.classList.add('active');
+    state.effectCategory = cat.dataset.category;
+    renderEffects();
+  });
+});
+
+$('#effectSearch').addEventListener('input', (e) => {
+  state.effectSearch = e.target.value;
+  renderEffects();
+});
+
+/* ---------- Export ---------- */
+function renderExportSummary() {
+  const s = state.exportSettings;
+  const resText = s.resolution.replace('x', ' × ');
+  $('#sumFormat').textContent = s.format;
+  $('#sumResolution').textContent = resText;
+  $('#sumFps').textContent = s.fps + ' fps';
+  $('#sumCodec').textContent = s.codec === 'h264' ? 'H.264' : s.codec === 'h265' ? 'H.265' : s.codec === 'vp9' ? 'VP9' : 'ProRes';
+  const size = (s.bitrate * 30 / 8).toFixed(0);
+  $('#sumSize').textContent = `~${size} MB`;
+  $('#sumTotal').textContent = `~${size} MB`;
+  // Preview thumbnail
+  const thumb = $('.export-sidebar .project-thumb');
+  if (thumb) thumb.innerHTML = sceneSVG('mountain');
+}
+
+$$('.format-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    $$('.format-option').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    state.exportSettings.format = opt.dataset.format;
+    renderExportSummary();
+  });
+});
+
+$('#exportResolution').addEventListener('change', (e) => { state.exportSettings.resolution = e.target.value; renderExportSummary(); });
+$('#exportFps').addEventListener('change', (e) => { state.exportSettings.fps = e.target.value; renderExportSummary(); });
+$('#exportCodec').addEventListener('change', (e) => { state.exportSettings.codec = e.target.value; renderExportSummary(); });
+$('#bitrateSlider').addEventListener('input', (e) => {
+  state.exportSettings.bitrate = parseInt(e.target.value);
+  $('#bitrateVal').textContent = e.target.value + ' Mbps';
+  renderExportSummary();
+});
+
+$('#btnStartExport').addEventListener('click', startExport);
+$('#btnCancelExport').addEventListener('click', cancelExport);
+
+function startExport() {
+  const overlay = $('#exportProgressOverlay');
+  overlay.classList.add('open');
+  let progress = 0;
+  const fill = $('#exportProgressFill');
+  const percent = $('#exportPercent');
+  const remaining = $('#exportRemaining');
+  const title = $('#exportStatusTitle');
+  const sub = $('#exportStatusSub');
+  const s = state.exportSettings;
+  sub.textContent = `Encoding ${s.codec.toUpperCase()} · ${s.resolution.replace('x', 'p')}`;
+  title.textContent = 'Exporting video...';
+  $('#btnCancelExport').style.display = '';
+
+  state.exportInterval = setInterval(() => {
+    progress += Math.random() * 3 + 1;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(state.exportInterval);
+      fill.classList.add('success');
+      title.textContent = 'Export complete!';
+      sub.textContent = 'Your video has been saved.';
+      remaining.textContent = 'Done';
+      $('#btnCancelExport').textContent = 'Done';
+      $('#btnCancelExport').onclick = () => {
+        overlay.classList.remove('open');
+        fill.classList.remove('success');
+        $('#btnCancelExport').textContent = 'Cancel';
+        $('#btnCancelExport').onclick = cancelExport;
+        showToast('Export saved to /Videos/Exports', 'success');
+      };
+      showToast('Export completed successfully', 'success');
+    }
+    fill.style.width = progress + '%';
+    percent.textContent = Math.floor(progress) + '%';
+    const rem = Math.max(0, Math.ceil((100 - progress) / 3));
+    remaining.textContent = `~${rem}s remaining`;
+  }, 200);
+}
+
+function cancelExport() {
+  clearInterval(state.exportInterval);
+  $('#exportProgressOverlay').classList.remove('open');
+  $('#exportProgressFill').style.width = '0%';
+  $('#exportProgressFill').classList.remove('success');
+  $('#exportPercent').textContent = '0%';
+  showToast('Export cancelled', 'info');
+}
+
+/* ---------- Settings ---------- */
+const SETTINGS_DATA = {
+  general: [
+    { group: 'Project', items: [
+      { name: 'Auto-save projects', desc: 'Automatically save your project every 5 minutes.', type: 'switch', default: true },
+      { name: 'Default project location', desc: 'Choose where new projects are saved.', type: 'text', default: '/Users/creator/Projects' },
+    ]},
+    { group: 'Editor', items: [
+      { name: 'Default resolution', desc: 'Resolution for new projects.', type: 'select', options: ['1080p', '4K UHD', '720p'], default: '1080p' },
+      { name: 'Default frame rate', desc: 'Frame rate for new projects.', type: 'select', options: ['23.976', '24', '29.97', '30', '60'], default: '29.97' },
+    ]},
+  ],
+  appearance: [
+    { group: 'Theme', items: [
+      { name: 'Interface theme', desc: 'Choose light or dark interface.', type: 'select', options: ['Light', 'Dark', 'System'], default: 'Light' },
+      { name: 'Accent color', desc: 'Primary accent color for the interface.', type: 'color', default: '#2563eb' },
+    ]},
+    { group: 'Preview', items: [
+      { name: 'Show safe margins', desc: 'Display title-safe and action-safe guides.', type: 'switch', default: true },
+      { name: 'Background color', desc: 'Color behind the preview monitor.', type: 'color', default: '#0b0e14' },
+    ]},
+  ],
+  performance: [
+    { group: 'Playback', items: [
+      { name: 'Hardware acceleration', desc: 'Use GPU for encoding and effects.', type: 'switch', default: true },
+      { name: 'Proxy resolution', desc: 'Resolution for proxy files during editing.', type: 'select', options: ['Quarter', 'Half', 'Full'], default: 'Half' },
+      { name: 'Cache location', desc: 'Where rendered cache files are stored.', type: 'text', default: '/Users/creator/Library/Cache/LumaForge' },
+    ]},
+  ],
+  media: [
+    { group: 'Import', items: [
+      { name: 'Auto-generate proxies', desc: 'Create proxy files for high-resolution media.', type: 'switch', default: true },
+      { name: 'Copy media to project', desc: 'Copy imported files into the project folder.', type: 'switch', default: false },
+    ]},
+    { group: 'Cache', items: [
+      { name: 'Render cache size', desc: 'Maximum disk space for cache files (GB).', type: 'number', default: 50 },
+      { name: 'Clear cache on exit', desc: 'Automatically clear cache when quitting.', type: 'switch', default: false },
+    ]},
+  ],
+  audio: [
+    { group: 'Output', items: [
+      { name: 'Default sample rate', desc: 'Sample rate for audio export.', type: 'select', options: ['44.1 kHz', '48 kHz', '96 kHz'], default: '48 kHz' },
+      { name: 'Default bit depth', desc: 'Bit depth for audio export.', type: 'select', options: ['16-bit', '24-bit', '32-bit float'], default: '24-bit' },
+    ]},
+    { group: 'Monitoring', items: [
+      { name: 'Audio output device', desc: 'Select your audio output.', type: 'select', options: ['Built-in Output', 'AirPods Pro', 'Studio Displays'], default: 'Built-in Output' },
+      { name: 'Input device', desc: 'Select your audio input.', type: 'select', options: ['Built-in Microphone', 'USB Microphone'], default: 'Built-in Microphone' },
+    ]},
+  ],
+  shortcuts: [
+    { group: 'Playback', items: [
+      { name: 'Play / Pause', desc: 'Toggle playback.', type: 'key', default: 'Space' },
+      { name: 'Go to start', desc: 'Jump to the beginning.', type: 'key', default: 'Home' },
+      { name: 'Go to end', desc: 'Jump to the end.', type: 'key', default: 'End' },
+    ]},
+    { group: 'Editing', items: [
+      { name: 'Undo', desc: 'Undo last action.', type: 'key', default: '⌘ Z' },
+      { name: 'Redo', desc: 'Redo last action.', type: 'key', default: '⇧ ⌘ Z' },
+      { name: 'Delete clip', desc: 'Delete selected clip.', type: 'key', default: '⌫' },
+    ]},
+  ],
+  storage: [
+    { group: 'Disk Usage', items: [
+      { name: 'Project cache', desc: '234.5 GB used', type: 'progress', default: 78 },
+      { name: 'Media cache', desc: '89.2 GB used', type: 'progress', default: 45 },
+      { name: 'Render files', desc: '12.1 GB used', type: 'progress', default: 12 },
+    ]},
+    { group: 'Actions', items: [
+      { name: 'Clear all cache', desc: 'Free up disk space by clearing caches.', type: 'button', default: 'Clear Cache' },
+      { name: 'Export project files', desc: 'Export project settings and media list.', type: 'button', default: 'Export' },
+    ]},
+  ],
+};
+
+function renderSettings(section) {
+  $$('.settings-nav-item').forEach(item => item.classList.toggle('active', item.dataset.section === section));
+  const content = $('#settingsContent');
+  const data = SETTINGS_DATA[section] || SETTINGS_DATA.general;
+  content.innerHTML = `<h1 class="t-h1" style="margin-bottom: var(--space-4);">${section.charAt(0).toUpperCase() + section.slice(1)} Settings</h1>` +
+    data.map(group => `
+      <div class="settings-group">
+        <div class="settings-group-title">${group.group}</div>
+        ${group.items.map((item, i) => `
+          <div class="settings-row">
+            <div class="info">
+              <div class="name">${item.name}</div>
+              <div class="desc">${item.desc}</div>
+            </div>
+            <div class="control">
+              ${item.type === 'switch' ? `
+                <label class="switch"><input type="checkbox" ${item.default ? 'checked' : ''} data-setting="${section}-${group.group}-${i}"><span class="track"></span></label>
+              ` : item.type === 'select' ? `
+                <select class="select" style="width:160px;" data-setting="${section}-${group.group}-${i}">
+                  ${item.options.map(o => `<option ${o === item.default ? 'selected' : ''}>${o}</option>`).join('')}
+                </select>
+              ` : item.type === 'text' ? `
+                <input type="text" class="input" style="width:240px;" value="${item.default}" data-setting="${section}-${group.group}-${i}">
+              ` : item.type === 'number' ? `
+                <input type="number" class="input" style="width:80px;" value="${item.default}" data-setting="${section}-${group.group}-${i}">
+              ` : item.type === 'color' ? `
+                <input type="color" class="input" style="width:48px; height:32px; padding:2px;" value="${item.default}" data-setting="${section}-${group.group}-${i}">
+              ` : item.type === 'key' ? `
+                <button class="btn btn-secondary btn-sm t-mono" data-setting="${section}-${group.group}-${i}">${item.default}</button>
+              ` : item.type === 'progress' ? `
+                <div style="width:160px;">
+                  <div class="progress"><div class="progress-fill" style="width:${item.default}%;"></div></div>
+                  <div class="t-caption" style="text-align:right; margin-top:2px;">${item.default}%</div>
+                </div>
+              ` : item.type === 'button' ? `
+                <button class="btn btn-secondary btn-sm" data-setting="${section}-${group.group}-${i}" onclick="showToast('${item.default} clicked', 'info')">${item.default}</button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+
+  // Wire up controls
+  $$('#settingsContent input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => showToast('Setting updated', 'success'));
+  });
+  $$('#settingsContent select').forEach(sel => {
+    sel.addEventListener('change', () => showToast('Setting updated', 'success'));
+  });
+  $$('#settingsContent input[type="text"], #settingsContent input[type="number"], #settingsContent input[type="color"]').forEach(inp => {
+    inp.addEventListener('change', () => showToast('Setting updated', 'success'));
+  });
+  $$('#settingsContent button[data-setting]').forEach(btn => {
+    btn.addEventListener('click', () => showToast('Shortcut recorded — press keys', 'info'));
+  });
+}
+
+$$('.settings-nav-item').forEach(item => {
+  item.addEventListener('click', () => renderSettings(item.dataset.section));
+});
+
+/* ---------- Design System ---------- */
+function renderDesignSystem() {
+  // Colors
+  const colors = [
+    { name: 'Primary', var: '--primary', hex: '#2563eb' },
+    { name: 'Primary Hover', var: '--primary-hover', hex: '#1d4ed8' },
+    { name: 'Accent 50', var: '--accent-50', hex: '#eef4ff' },
+    { name: 'Accent 500', var: '--accent-500', hex: '#3b82f6' },
+    { name: 'Background', var: '--bg-app', hex: '#f4f5f7' },
+    { name: 'Surface', var: '--bg-surface', hex: '#ffffff' },
+    { name: 'Surface 2', var: '--bg-surface-2', hex: '#f8f9fb' },
+    { name: 'Surface 3', var: '--bg-surface-3', hex: '#eef0f3' },
+    { name: 'Media BG', var: '--bg-media', hex: '#0b0e14' },
+    { name: 'Timeline BG', var: '--bg-timeline', hex: '#0d1017' },
+    { name: 'Text Primary', var: '--text-primary', hex: '#0f172a' },
+    { name: 'Text Secondary', var: '--text-secondary', hex: '#475569' },
+    { name: 'Text Tertiary', var: '--text-tertiary', hex: '#94a3b8' },
+    { name: 'Border Subtle', var: '--border-subtle', hex: '#e2e8f0' },
+    { name: 'Border Default', var: '--border-default', hex: '#cbd5e1' },
+    { name: 'Success', var: '--success', hex: '#16a34a' },
+    { name: 'Warning', var: '--warning', hex: '#d97706' },
+    { name: 'Error', var: '--error', hex: '#dc2626' },
+    { name: 'Info', var: '--info', hex: '#0284c7' },
+    { name: 'Track Video', var: '--track-video', hex: '#3b82f6' },
+    { name: 'Track Audio', var: '--track-audio', hex: '#8b5cf6' },
+    { name: 'Track Title', var: '--track-title', hex: '#f59e0b' },
+    { name: 'Track Overlay', var: '--track-overlay', hex: '#10b981' },
+  ];
+  $('#dsColorGrid').innerHTML = colors.map(c => `
+    <div class="color-swatch">
+      <div class="chip" style="background:${c.hex};"></div>
+      <div class="meta">
+        <div class="name">${c.name}</div>
+        <div class="hex">${c.hex}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Spacing
+  const spacing = [
+    { name: '--space-1', val: '4px', px: 4 },
+    { name: '--space-2', val: '8px', px: 8 },
+    { name: '--space-3', val: '12px', px: 12 },
+    { name: '--space-4', val: '16px', px: 16 },
+    { name: '--space-5', val: '20px', px: 20 },
+    { name: '--space-6', val: '24px', px: 24 },
+    { name: '--space-8', val: '32px', px: 32 },
+    { name: '--space-10', val: '40px', px: 40 },
+    { name: '--space-12', val: '48px', px: 48 },
+  ];
+  $('#dsSpacingDemo').innerHTML = spacing.map(s => `
+    <div class="spacing-row">
+      <span class="label">${s.name}</span>
+      <div class="bar" style="width:${s.px * 4}px;"></div>
+      <span class="t-caption t-mono">${s.val}</span>
+    </div>
+  `).join('');
+
+  // Media showcase
+  const showcase = $('#dsMediaShowcase');
+  if (showcase) {
+    showcase.innerHTML = MOCK_MEDIA.slice(0, 3).map(m => `
+      <div class="media-item">
+        <div class="media-thumb">
+          ${sceneSVG(m.scene)}
+          <span class="type-badge">${m.type === 'video' ? 'VID' : m.type === 'audio' ? 'AUD' : 'IMG'}</span>
+          ${m.type !== 'image' ? `<span class="dur">${m.duration}</span>` : ''}
+        </div>
+        <div class="media-info">
+          <div class="media-name">${m.name}</div>
+          <div class="media-meta">${m.meta}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+$$('.ds-nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    $$('.ds-nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    const target = document.getElementById('ds-' + item.dataset.ds);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+/* ---------- Global modal close ---------- */
+$$('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    $$('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    $('#exportProgressOverlay').classList.remove('open');
+  }
+  if (e.key === ' ' && state.currentScreen === 'editor' && e.target.tagName !== 'INPUT') {
+    e.preventDefault();
+    $('#btnPlay').click();
+  }
+});
+
+/* ---------- Init ---------- */
+function init() {
+  renderProjects();
+  renderMedia();
+  renderTimeline();
+  renderInspector();
+  renderEffects();
+  renderExportSummary();
+  renderSettings('general');
+  renderDesignSystem();
+  updatePlaybackUI();
+  // Set initial preview
+  const frame = $('#previewFrame');
+  frame.innerHTML = sceneSVG('mountain') + '<div class="safe-area"></div>';
+}
+
+init();
+</script>
+
+</body>
+</html>
