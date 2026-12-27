@@ -29,13 +29,14 @@ I'm a backend engineer with **14+ years of experience** designing, building, and
 - **Data & Search:** SQL Server, PostgreSQL, MongoDB, Elasticsearch
 - **Engineering Practices:** SOLID, design patterns, automated testing, refactoring, code reviews
 - **Cloud & Delivery:** Docker, CI/CD, observability, Prometheus, Grafana, ELK
-- **Exploring:** Go, Rust, TypeScript, React
+- **Exploring:** Go, Rust, Python, TypeScript, React
 
 ## 🚀 Selected Projects
 
 | Project | Description | Tech |
 |---|---|---|
-| [Lumark](https://github.com/YahyaFazeli/Lumark) | A cross-platform, offline-first desktop Markdown reader with rich rendering and first-class RTL support. | Go, Wails, React, TypeScript |
+| [Lumark](https://github.com/vibeversa/Lumark) | A cross-platform, offline-first desktop Markdown reader with rich rendering and first-class RTL support. | Go, Wails, React, TypeScript |
+| [Luvio](https://github.com/vibeversa/Luvio) | A Python CLI and local Web Studio for dubbing MP4 videos from English to Persian using Gemini Live Translation, with a resumable, staged audio-processing pipeline. | Python, Gemini Live Translation, FFmpeg |
 | [Congestion Tax Calculator](https://github.com/YahyaFazeli/congestion-tax-calculator) | A configurable API for calculating congestion charges using city- and year-specific rules. | .NET 9, PostgreSQL, CQRS, Docker |
 | [Simple Subscriptions](https://github.com/YahyaFazeli/simple-subscriptions) | A compact subscription-management API demonstrating layered architecture and request validation. | .NET 8, Minimal APIs, EF Core |
 
